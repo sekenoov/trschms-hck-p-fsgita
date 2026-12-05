@@ -30,6 +30,8 @@ export async function buildApp({ db, container, webOrigin, logger }: AppOptions)
     if (error instanceof ZodError) {
       return reply.code(400).send({ error: "VALIDATION", details: error.issues.map((i) => ({ path: i.path, code: i.code })) });
     }
+    const status = (error as { statusCode?: number }).statusCode ?? 500;
+    if (status >= 400 && status < 500) return reply.code(status).send({ error: "BAD_REQUEST" });
     request.log.error(error);
     return reply.code(500).send({ error: "INTERNAL" });
   });

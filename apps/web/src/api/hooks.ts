@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
 import type { GroupDetails, GroupSummary, InvitePreview, User } from "./types";
 
@@ -49,15 +49,17 @@ export const useSignIn = () => useAuthMutation<{ email: string; password: string
 
 export const useSignUp = () => useAuthMutation<{ email: string; password: string; name: string }>("/auth/register");
 
+function endSession(client: QueryClient): void {
+  api.tokens.clear();
+  client.setQueryData(keys.me, null);
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== keys.me[0] });
+}
+
 export function useSignOut() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api.post("/auth/logout"),
-    onSettled: () => {
-      api.tokens.clear();
-      client.clear();
-      client.setQueryData(keys.me, null);
-    },
+    onSettled: () => endSession(client),
   });
 }
 
@@ -73,11 +75,7 @@ export function useDeleteMe() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api.delete("/me"),
-    onSuccess: () => {
-      api.tokens.clear();
-      client.clear();
-      client.setQueryData(keys.me, null);
-    },
+    onSuccess: () => endSession(client),
   });
 }
 

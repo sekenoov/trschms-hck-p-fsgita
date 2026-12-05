@@ -66,6 +66,11 @@ describe("auth", () => {
     }
   });
 
+  it("answers a broken request with 400, not 500", async () => {
+    const res = await t.app.inject({ method: "POST", url: "/auth/login", headers: { "content-type": "application/json" }, payload: "{oops" });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("needs a session for private routes", async () => {
     expect((await client().call("GET", "/me")).status).toBe(401);
     expect((await client().call("GET", "/groups")).status).toBe(401);
