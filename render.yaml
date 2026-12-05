@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: secret-santa-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: prod
+    buildCommand: npm ci --include=dev && npm run build -w apps/api
+    startCommand: npm run start -w apps/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

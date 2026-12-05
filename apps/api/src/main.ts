@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
 import { Container } from "./container.js";
@@ -10,6 +12,8 @@ import { LinkTokens } from "./telegram/link-tokens.js";
 import { TelegramApi } from "./telegram/telegram-api.js";
 import { TelegramBot } from "./telegram/telegram-bot.js";
 import { TelegramLinks } from "./telegram/telegram-links.js";
+
+await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
 
 const texts = new NotificationTexts();
 const telegram = config.TELEGRAM_BOT_TOKEN ? new TelegramApi(config.TELEGRAM_BOT_TOKEN) : null;
