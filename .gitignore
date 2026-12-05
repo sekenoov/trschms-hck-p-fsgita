@@ -12,3 +12,4 @@ coverage/
 CLAUDE.md
 .mcp.json
 docs/
+*.tsbuildinfo
