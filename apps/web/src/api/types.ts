@@ -65,6 +65,7 @@ export interface Recipient {
   wishlist: Wishlist;
   boughtAt: string | null;
   receivedAt: string | null;
+  thanks: string | null;
 }
 
 export interface SantaView {
@@ -101,3 +102,10 @@ export interface Pair {
   receiver?: { id: string; name: string; avatar: string | null };
   thanks: string | null;
 }
+
+export interface ChatSummary {
+  last: ChatMessage | null;
+  unread: number;
+}
+
+export type ChatOverview = Record<ChatWith, ChatSummary>;

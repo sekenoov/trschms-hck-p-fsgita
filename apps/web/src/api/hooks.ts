@@ -85,7 +85,11 @@ export function useGroups() {
 }
 
 export function useGroup(id: string) {
-  return useQuery({ queryKey: keys.group(id), queryFn: async () => (await api.get<{ group: GroupDetails }>(`/groups/${id}`)).group });
+  return useQuery({
+    queryKey: keys.group(id),
+    queryFn: async () => (await api.get<{ group: GroupDetails }>(`/groups/${id}`)).group,
+    refetchInterval: 15_000,
+  });
 }
 
 export interface GroupInput {

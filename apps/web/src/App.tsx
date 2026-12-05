@@ -4,7 +4,7 @@ import { useMe } from "./api/hooks";
 import { useI18n } from "./i18n/I18nProvider";
 import { AuthScreen } from "./screens/AuthScreen";
 import { CreateGroupScreen } from "./screens/CreateGroupScreen";
-import { GroupScreen } from "./screens/GroupScreen";
+import { GroupScreen } from "./screens/group/GroupScreen";
 import { GroupsScreen } from "./screens/GroupsScreen";
 import { JoinScreen } from "./screens/JoinScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";

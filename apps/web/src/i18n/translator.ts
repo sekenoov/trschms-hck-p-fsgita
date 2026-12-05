@@ -39,6 +39,23 @@ export class Translator {
     return new Intl.DateTimeFormat(tags[this.locale], { timeZone: "Asia/Almaty", ...options }).format(new Date(value));
   }
 
+  day(value: Date | string): string {
+    return this.date(value, { day: "numeric", month: "long" });
+  }
+
+  time(value: Date | string): string {
+    return this.date(value, { hour: "2-digit", minute: "2-digit" });
+  }
+
+  moment(value: Date | string): string {
+    return this.date(value, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  }
+
+  fullMoment(value: Date | string): string {
+    const text = this.date(value, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
   private pick(entry: Plural, count: number): string {
     const form = this.plurals.select(count) as keyof Plural;
     return entry[form] ?? entry.other;

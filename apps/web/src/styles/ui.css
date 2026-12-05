@@ -638,3 +638,273 @@
   background: var(--ink);
   color: var(--cloud);
 }
+
+.block {
+  display: block;
+}
+
+.line--button {
+  width: 100%;
+  text-align: left;
+}
+
+.line--fact {
+  min-height: 52px;
+}
+
+.fav {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: #fff center / 22px no-repeat;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  flex: none;
+}
+
+.fav--glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft);
+  border: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chip-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  flex: none;
+  transition: transform 0.12s var(--ease-out);
+}
+
+.chip-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chip-btn:disabled {
+  opacity: 0.55;
+}
+
+.chip-btn--gold {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--field-line);
+  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5952' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 18px no-repeat;
+  padding: 0 32px 0 12px;
+  font-size: 16px;
+  appearance: none;
+}
+
+.sheet {
+  aspect-ratio: 900 / 672;
+  background: url(/img/sheet.png) center / contain no-repeat;
+  padding: 19% 12% 0;
+  color: #3d3933;
+}
+
+.sheet__label {
+  font-size: 14px;
+  color: #6a645c;
+}
+
+.sheet__name {
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--pen);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+.sheet__facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  width: min(448px, calc(100% - 32px));
+  bottom: calc(var(--safe-bottom) + 176px);
+  z-index: 30;
+  min-height: 56px;
+  border-radius: var(--r-md);
+  background: rgba(22, 23, 15, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--cloud);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  pointer-events: none;
+}
+
+.toast--show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast__ring {
+  width: 28px;
+  height: 28px;
+  position: relative;
+  flex: none;
+}
+
+.toast__ring svg {
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+}
+
+.toast__ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.toast__track {
+  stroke: rgba(240, 238, 233, 0.18);
+}
+
+.toast__arc {
+  stroke: var(--gold);
+  stroke-dasharray: 69.1;
+  stroke-linecap: round;
+  animation: toast-drain var(--toast-s, 5s) linear forwards;
+}
+
+@keyframes toast-drain {
+  to {
+    stroke-dashoffset: 69.1;
+  }
+}
+
+.toast__ring b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toast__title {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.toast__note {
+  display: block;
+  font-size: 13px;
+  color: #a9a79e;
+  margin-top: 1px;
+}
+
+.slider--gift .slider__knob {
+  background: var(--cloud);
+  overflow: visible;
+}
+
+.gift-knob {
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  animation: gift-hop 5s var(--ease-out) infinite;
+}
+
+.slider--touched .gift-knob {
+  animation: none;
+}
+
+@keyframes gift-hop {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  88% {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+  92% {
+    transform: rotate(4deg);
+  }
+  96% {
+    transform: rotate(-2deg);
+  }
+}
+
+.bought {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #173022, #24503a, #3a7a55, #24503a, #173022) 0 0 / 300% 100%;
+  animation: pine 5s linear infinite;
+}
+
+.bought .lights {
+  position: absolute;
+  left: 16px;
+  right: 72px;
+  top: 8px;
+}
+
+.bought .lights + .lights {
+  top: auto;
+  bottom: 8px;
+}
+
+.bought__done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 20px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--cloud);
+}
+
+.bought__done svg {
+  color: var(--gold);
+}
+
+@keyframes pine {
+  to {
+    background-position: -300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .lights i,
+  .slider__label,
+  .bought,
+  .gift-knob {
+    animation: none;
+  }
+}

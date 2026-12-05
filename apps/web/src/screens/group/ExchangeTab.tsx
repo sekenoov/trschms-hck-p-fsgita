@@ -1,0 +1,224 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { usePairs, useRecipient, useRunDraw } from "../../api/group-hooks";
+import { ApiError } from "../../api/client";
+import { useI18n } from "../../i18n/I18nProvider";
+import type { Translator } from "../../i18n/translator";
+import { errorText } from "../../lib/errors";
+import { AvatarStack } from "../../ui/Avatar";
+import { Button, Notice } from "../../ui/controls";
+import { Countdown } from "../../ui/Countdown";
+import { Icon } from "../../ui/Icon";
+import { PaperSheet } from "../../ui/PaperSheet";
+import { Toast, useToast } from "../../ui/Toast";
+import { useGroupView, type GroupView } from "./group-view";
+import { shareInvite } from "./invite";
+import { GroupHeader, TabScreen } from "./parts";
+import { Stage, StageSlider } from "./stage";
+import "./group.css";
+
+interface LayoutProps {
+  kicker: string;
+  title: string;
+  countdown?: { to: string; label: string };
+  when: string;
+  stage?: ReactNode;
+  children: ReactNode;
+}
+
+function ExchangeLayout({ kicker, title, countdown, when, stage, children }: LayoutProps) {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  return (
+    <TabScreen theme="spruce" snow={1}>
+      <Stage>
+        <GroupHeader />
+        <div className="pad xch__title">
+          <p className="kicker">{kicker}</p>
+          <h1 className="title-xl">{title}</h1>
+        </div>
+        <div className="xch__stage">{stage ?? <img className="xch__hat" src="/img/hat.png" alt={i18n.t("exchange.hat")} />}</div>
+        <div className="pad xch__count">
+          {countdown && (
+            <>
+              <p className="kicker">{countdown.label}</p>
+              <Countdown to={countdown.to} />
+            </>
+          )}
+          <p className="xch__when">
+            <Icon name="calendar" size={18} />
+            <span>{i18n.fullMoment(when)}</span>
+          </p>
+        </div>
+        <div className="pad xch__meta">
+          <span className="xch__people">
+            <AvatarStack people={view.members} max={3} />
+            <span>{i18n.t("exchange.people", { count: view.members.length })}</span>
+          </span>
+          <span className="xch__budget">
+            <Icon name="tag" size={18} />
+            <span>{i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}</span>
+          </span>
+        </div>
+        <div className="pad stack-v xch__actions">{children}</div>
+      </Stage>
+    </TabScreen>
+  );
+}
+
+function drawErrorText(i18n: Translator, view: GroupView, error: unknown): string | undefined {
+  if (error instanceof ApiError) {
+    const details = (error.details ?? {}) as { givers?: string[]; receivers?: string[] };
+    if (error.code === "DRAW_NO_OPTIONS") return i18n.t("draw.noOptions", { names: view.names(details.givers ?? []) });
+    if (error.code === "DRAW_BLOCKED") {
+      return i18n.t("draw.blocked", { givers: view.names(details.givers ?? []), receivers: view.names(details.receivers ?? []) });
+    }
+  }
+  return errorText(i18n, error);
+}
+
+function OpenExchange() {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const draw = useRunDraw(view.id);
+  const { toast, show, hide } = useToast();
+
+  return (
+    <ExchangeLayout
+      kicker={i18n.t("exchange.open.kicker", { date: i18n.moment(view.details.drawAt) })}
+      title={i18n.t("exchange.open.title")}
+      countdown={{ to: view.details.drawAt, label: i18n.t("exchange.toDraw") }}
+      when={view.details.drawAt}
+    >
+      {view.isOwner ? (
+        <>
+          {draw.error && <Notice>{drawErrorText(i18n, view, draw.error)}</Notice>}
+          <Button variant="soft" icon="share" onClick={() => shareInvite(view, i18n, show)}>
+            {i18n.t("exchange.invite")}
+          </Button>
+          <StageSlider label={i18n.t("exchange.runDraw")} knob={<Icon name="slip" size={24} />} momentary disabled={draw.isPending} onComplete={() => draw.mutate()} />
+        </>
+      ) : view.myWishlistReady ? (
+        <p className="xch__note">
+          <Icon name="check" size={20} />
+          <span>{i18n.t("exchange.wishlistReady")}</span>
+        </p>
+      ) : (
+        <Link to={view.path("wishlist")} className="btn btn--primary" data-catch-snow>
+          <Icon name="list" size={20} />
+          <span>{i18n.t("exchange.fillWishlist")}</span>
+        </Link>
+      )}
+      <Toast toast={toast} onClose={hide} />
+    </ExchangeLayout>
+  );
+}
+
+function usePulled(view: GroupView): [boolean, () => void] {
+  const key = `pulled:${view.id}:${view.me.id}`;
+  const [pulled, setPulled] = useState(() => localStorage.getItem(key) === "1");
+  const mark = () => {
+    localStorage.setItem(key, "1");
+    setPulled(true);
+  };
+  return [pulled, mark];
+}
+
+function Reveal({ name, facts, onGo, onClose }: { name: string; facts: string[]; onGo(): void; onClose(): void }) {
+  const { i18n } = useI18n();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className={`reveal ${open ? "reveal--open" : ""}`} role="dialog" aria-modal="true" aria-label={i18n.t("exchange.yourRecipient")} onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()}>
+        <PaperSheet className="reveal__sheet" label={i18n.t("exchange.yourRecipient")} name={name} facts={facts} />
+        <div className="pad reveal__actions">
+          <Button onClick={onGo} autoFocus>
+            {i18n.t("exchange.toWishlist")}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DrawnExchange() {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const navigate = useNavigate();
+  const recipient = useRecipient(view.id, true);
+  const [pulled, markPulled] = usePulled(view);
+  const [revealing, setRevealing] = useState(false);
+  const name = recipient.data?.receiver.name ?? "";
+  const facts = [i18n.t("groups.budget", { amount: i18n.money(view.details.budget) }), i18n.day(view.details.exchangeAt)];
+
+  const finish = (go: boolean) => {
+    markPulled();
+    setRevealing(false);
+    if (go) navigate(view.path("recipient"));
+  };
+
+  return (
+    <ExchangeLayout
+      kicker={i18n.t("exchange.drawn.kicker")}
+      title={i18n.t(pulled ? "exchange.pulled.title" : "exchange.drawn.title")}
+      countdown={{ to: view.details.exchangeAt, label: i18n.t("exchange.toExchange") }}
+      when={view.details.exchangeAt}
+    >
+      {pulled ? (
+        <Link to={view.path("recipient")} className="slip-link" data-catch-snow>
+          <span className="fav fav--glyph" aria-hidden="true">
+            <Icon name="slip" size={20} />
+          </span>
+          <span className="line__main">
+            <span className="kicker block">{i18n.t("exchange.yourRecipient")}</span>
+            <span className="line__title">{name}</span>
+          </span>
+          <Icon name="chevronRight" className="line__end" />
+        </Link>
+      ) : (
+        <StageSlider
+          label={i18n.t("exchange.pull")}
+          knob={<Icon name="slip" size={24} />}
+          momentary
+          disabled={!recipient.data}
+          onComplete={() => window.setTimeout(() => setRevealing(true), 120)}
+        />
+      )}
+      {revealing && <Reveal name={name} facts={facts} onGo={() => finish(true)} onClose={() => finish(false)} />}
+    </ExchangeLayout>
+  );
+}
+
+function RevealedExchange() {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const pairs = usePairs(view.id, true);
+  const santa = pairs.data?.find((p) => p.receiver?.id === view.me.id)?.giver;
+
+  return (
+    <ExchangeLayout
+      kicker={i18n.t("exchange.revealed.kicker")}
+      title={i18n.t("exchange.revealed.title")}
+      when={view.details.exchangeAt}
+      stage={santa && <PaperSheet className="xch__sheet" label={i18n.t("exchange.yourSanta")} name={santa.name} />}
+    >
+      <Link to={view.path("group")} className="btn btn--soft">
+        <Icon name="users" size={20} />
+        <span>{i18n.t("exchange.allPairs")}</span>
+      </Link>
+    </ExchangeLayout>
+  );
+}
+
+export function ExchangeTab() {
+  const view = useGroupView();
+  if (view.revealed) return <RevealedExchange />;
+  if (view.open) return <OpenExchange />;
+  return <DrawnExchange />;
+}
