@@ -30,6 +30,7 @@ export class GroupService {
 
   async create(ownerId: string, input: GroupInput) {
     GroupService.checkDates(input.drawAt, input.exchangeAt);
+    GroupService.checkFuture(input.drawAt);
     return this.db.transaction(async (tx) => {
       const [group] = await tx
         .insert(groups)
@@ -44,6 +45,7 @@ export class GroupService {
     const group = await this.access.owner(groupId, userId);
     GroupAccess.expectStatus(group, "open");
     GroupService.checkDates(input.drawAt ?? group.drawAt, input.exchangeAt ?? group.exchangeAt);
+    if (input.drawAt && input.drawAt.getTime() !== group.drawAt.getTime()) GroupService.checkFuture(input.drawAt);
     const [updated] = await this.db.update(groups).set(input).where(eq(groups.id, groupId)).returning();
     return this.view(updated!, userId);
   }
@@ -66,6 +68,11 @@ export class GroupService {
   async join(code: string, userId: string) {
     const [group] = await this.db.select().from(groups).where(eq(groups.inviteCode, code.trim().toUpperCase()));
     if (!group) throw AppError.notFound("INVITE_NOT_FOUND");
+    const [member] = await this.db
+      .select({ userId: memberships.userId })
+      .from(memberships)
+      .where(and(eq(memberships.groupId, group.id), eq(memberships.userId, userId)));
+    if (member) return this.view(group, userId);
     GroupAccess.expectStatus(group, "open");
     await this.db.insert(memberships).values({ groupId: group.id, userId }).onConflictDoNothing();
     return this.view(group, userId);
@@ -154,6 +161,10 @@ export class GroupService {
 
   private static checkDates(drawAt: Date, exchangeAt: Date): void {
     if (exchangeAt.getTime() <= drawAt.getTime()) throw AppError.badRequest("EXCHANGE_BEFORE_DRAW");
+  }
+
+  private static checkFuture(drawAt: Date): void {
+    if (drawAt.getTime() <= Date.now()) throw AppError.badRequest("DRAW_IN_PAST");
   }
 
   private static newCode(): string {

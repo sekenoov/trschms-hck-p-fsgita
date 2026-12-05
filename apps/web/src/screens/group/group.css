@@ -7,26 +7,6 @@
   z-index: 2;
 }
 
-.ghead__me {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 15px;
-  flex: none;
-  background: var(--cloud);
-  color: var(--spruce);
-}
-
-.theme-frost .ghead__me,
-.theme-cloud .ghead__me {
-  background: var(--spruce);
-  color: var(--cloud);
-}
-
 .ghead__group {
   flex: 1;
   min-width: 0;
@@ -37,22 +17,11 @@
 }
 
 .ghead__name {
-  display: flex;
-  align-items: center;
-  gap: 2px;
   font-size: 18px;
   font-weight: 600;
-}
-
-.ghead__name span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ghead__name svg {
-  color: var(--text-2);
-  flex: none;
 }
 
 .xch {
@@ -187,6 +156,31 @@
   border-radius: var(--r-ctl);
   background: var(--soft);
   font-weight: 500;
+}
+
+.xch__hint {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+.xch__nudge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--text-2);
+}
+
+.xch__nudge span {
+  flex: 1;
+}
+
+.xch__nudge svg {
+  color: var(--gold);
+  flex: none;
 }
 
 .xch__note svg {
@@ -568,23 +562,8 @@
   margin-bottom: 8px;
 }
 
-.grp__code {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  margin-top: 4px;
-}
-
-.grp__invite {
-  display: flex;
-  gap: 8px;
+.grp__edit {
   margin-top: 12px;
-}
-
-.grp__invite .ibtn {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--r-ctl);
 }
 
 .grp__ready {

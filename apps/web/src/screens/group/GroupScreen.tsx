@@ -4,6 +4,7 @@ import { useGroup, useMe } from "../../api/hooks";
 import { useI18n } from "../../i18n/I18nProvider";
 import { ChatList } from "./ChatList";
 import { ChatThread } from "./ChatThread";
+import { EditGroupScreen } from "./EditGroupScreen";
 import { ExchangeTab } from "./ExchangeTab";
 import { GroupProvider, GroupView } from "./group-view";
 import { GroupTab } from "./GroupTab";
@@ -29,6 +30,7 @@ export function GroupScreen() {
         <Route path="chat/:with" element={<ChatThread />} />
         <Route path="wishlist" element={<WishlistTab />} />
         <Route path="group" element={<GroupTab />} />
+        <Route path="edit" element={<EditGroupScreen />} />
         <Route path="*" element={<Navigate to={view.path()} replace />} />
       </Routes>
     </GroupProvider>

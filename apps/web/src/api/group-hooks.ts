@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
-import { keys } from "./hooks";
-import type { ChatMessage, ChatOverview, ChatWith, Exclusion, Pair, Progress, Recipient, SantaView, Wishlist, WishlistItem } from "./types";
+import { keys, type GroupInput } from "./hooks";
+import type { ChatMessage, GroupDetails, ChatOverview, ChatWith, Exclusion, Pair, Progress, Recipient, SantaView, Wishlist, WishlistItem } from "./types";
 
 const POLL = 4000;
 
@@ -152,6 +152,17 @@ export function useSendMessage(id: string, chatWith: ChatWith) {
     onSuccess: (message) => {
       client.setQueryData<ChatMessage[]>(groupKeys.chat(id, chatWith), (list = []) => [...list, message]);
       client.invalidateQueries({ queryKey: groupKeys.chats(id) });
+    },
+  });
+}
+
+export function useUpdateGroup(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: GroupInput) => api.patch<{ group: GroupDetails }>(`/groups/${id}`, input),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: keys.group(id) });
+      client.invalidateQueries({ queryKey: keys.groups });
     },
   });
 }

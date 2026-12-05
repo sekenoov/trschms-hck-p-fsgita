@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, useRemind, useRemoveExclusion, useRemoveMember } from "../../api/group-hooks";
 import type { Member, Pair } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -10,7 +10,7 @@ import { DragSlider } from "../../ui/DragSlider";
 import { Icon } from "../../ui/Icon";
 import { Toast, useToast } from "../../ui/Toast";
 import { useGroupView } from "./group-view";
-import { shareInvite } from "./invite";
+import { InvitePanel } from "./invite";
 import { BigStat, FactLine, GroupHeader, ProgressBar, TabScreen } from "./parts";
 import "./group.css";
 
@@ -54,17 +54,10 @@ function Members() {
 
 function Invite({ onToast }: { onToast: ReturnType<typeof useToast>["show"] }) {
   const { i18n } = useI18n();
-  const view = useGroupView();
   return (
     <section className="pad grp__section">
-      <p className="kicker">{i18n.t("group.invite")}</p>
-      <p className="grp__code tabular">{view.details.inviteCode}</p>
-      <div className="grp__invite">
-        <Button variant="soft" icon="copy" onClick={() => shareInvite(view, i18n, onToast, false)}>
-          {i18n.t("group.copy")}
-        </Button>
-        {"share" in navigator && <IconButton icon="share" label={i18n.t("group.share")} onClick={() => shareInvite(view, i18n, onToast)} />}
-      </div>
+      <h2 className="grp__h">{i18n.t("exchange.invite")}</h2>
+      <InvitePanel onToast={onToast} />
     </section>
   );
 }
@@ -123,6 +116,11 @@ function Facts() {
       <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
       <FactLine label={i18n.t("group.drawAt")} value={i18n.moment(view.details.drawAt)} />
       <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
+      {view.isOwner && view.open && (
+        <Link to={view.path("edit")} className="btn btn--soft grp__edit">
+          {i18n.t("group.edit")}
+        </Link>
+      )}
     </section>
   );
 }

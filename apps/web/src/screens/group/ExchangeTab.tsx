@@ -10,9 +10,10 @@ import { Button, Notice } from "../../ui/controls";
 import { Countdown } from "../../ui/Countdown";
 import { Icon } from "../../ui/Icon";
 import { PaperSheet } from "../../ui/PaperSheet";
+import { BottomSheet } from "../../ui/BottomSheet";
 import { Toast, useToast } from "../../ui/Toast";
 import { useGroupView, type GroupView } from "./group-view";
-import { shareInvite } from "./invite";
+import { InvitePanel } from "./invite";
 import { GroupHeader, TabScreen } from "./parts";
 import { Stage, StageSlider } from "./stage";
 import "./group.css";
@@ -77,37 +78,57 @@ function drawErrorText(i18n: Translator, view: GroupView, error: unknown): strin
   return errorText(i18n, error);
 }
 
+const passed = (iso: string) => Date.now() >= new Date(iso).getTime();
+
+function MemberWaiting({ late }: { late: boolean }) {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  if (!view.myWishlistReady) {
+    return (
+      <Link to={view.path("wishlist")} className="btn btn--primary" data-catch-snow>
+        <Icon name="list" size={20} />
+        <span>{i18n.t("exchange.fillWishlist")}</span>
+      </Link>
+    );
+  }
+  return (
+    <p className="xch__note">
+      <Icon name="check" size={20} />
+      <span>{i18n.t(late ? "exchange.waitOwner" : "exchange.wishlistReady")}</span>
+    </p>
+  );
+}
+
 function OpenExchange() {
   const { i18n } = useI18n();
   const view = useGroupView();
   const draw = useRunDraw(view.id);
   const { toast, show, hide } = useToast();
+  const [inviting, setInviting] = useState(false);
+  const late = passed(view.details.drawAt);
+  const tooFew = view.members.length < 3;
 
   return (
     <ExchangeLayout
-      kicker={i18n.t("exchange.open.kicker", { date: i18n.moment(view.details.drawAt) })}
-      title={i18n.t("exchange.open.title")}
-      countdown={{ to: view.details.drawAt, label: i18n.t("exchange.toDraw") }}
+      kicker={late ? i18n.t("exchange.late.kicker") : i18n.t("exchange.open.kicker", { date: i18n.moment(view.details.drawAt) })}
+      title={i18n.t(late ? "exchange.late.title" : "exchange.open.title")}
+      countdown={late ? undefined : { to: view.details.drawAt, label: i18n.t("exchange.toDraw") }}
       when={view.details.drawAt}
     >
       {view.isOwner ? (
         <>
           {draw.error && <Notice>{drawErrorText(i18n, view, draw.error)}</Notice>}
-          <Button variant="soft" icon="share" onClick={() => shareInvite(view, i18n, show)}>
+          {tooFew && <p className="xch__hint">{i18n.t("exchange.needMore", { count: view.members.length })}</p>}
+          <Button variant="soft" icon="share" onClick={() => setInviting(true)}>
             {i18n.t("exchange.invite")}
           </Button>
-          <StageSlider label={i18n.t("exchange.runDraw")} knob={<Icon name="slip" size={24} />} momentary disabled={draw.isPending} onComplete={() => draw.mutate()} />
+          <BottomSheet open={inviting} title={i18n.t("exchange.invite")} onClose={() => setInviting(false)}>
+            <InvitePanel onToast={show} onDone={() => setInviting(false)} />
+          </BottomSheet>
+          <StageSlider label={i18n.t("exchange.runDraw")} knob={<Icon name="slip" size={24} />} momentary disabled={draw.isPending || tooFew} onComplete={() => draw.mutate()} />
         </>
-      ) : view.myWishlistReady ? (
-        <p className="xch__note">
-          <Icon name="check" size={20} />
-          <span>{i18n.t("exchange.wishlistReady")}</span>
-        </p>
       ) : (
-        <Link to={view.path("wishlist")} className="btn btn--primary" data-catch-snow>
-          <Icon name="list" size={20} />
-          <span>{i18n.t("exchange.fillWishlist")}</span>
-        </Link>
+        <MemberWaiting late={late} />
       )}
       <Toast toast={toast} onClose={hide} />
     </ExchangeLayout>
@@ -163,13 +184,22 @@ function DrawnExchange() {
     if (go) navigate(view.path("recipient"));
   };
 
+  const exchangeDay = passed(view.details.exchangeAt);
+
   return (
     <ExchangeLayout
-      kicker={i18n.t("exchange.drawn.kicker")}
+      kicker={i18n.t(exchangeDay ? "exchange.day.kicker" : "exchange.drawn.kicker")}
       title={i18n.t(pulled ? "exchange.pulled.title" : "exchange.drawn.title")}
-      countdown={{ to: view.details.exchangeAt, label: i18n.t("exchange.toExchange") }}
+      countdown={exchangeDay ? undefined : { to: view.details.exchangeAt, label: i18n.t("exchange.toExchange") }}
       when={view.details.exchangeAt}
     >
+      {!view.myWishlistReady && (
+        <Link to={view.path("wishlist")} className="xch__nudge">
+          <Icon name="list" size={18} />
+          <span>{i18n.t("exchange.emptyWishlist")}</span>
+          <Icon name="chevronRight" size={18} />
+        </Link>
+      )}
       {pulled ? (
         <Link to={view.path("recipient")} className="slip-link" data-catch-snow>
           <span className="fav fav--glyph" aria-hidden="true">

@@ -9,25 +9,17 @@ import "./groups.css";
 
 function GroupLine({ group }: { group: GroupSummary }) {
   const { i18n } = useI18n();
-  const meta = [
-    i18n.t(`groups.status.${group.status}`),
-    i18n.t("groups.budget", { amount: i18n.money(group.budget) }),
-    i18n.date(group.exchangeAt, { day: "numeric", month: "long" }),
-  ];
+  const status = `${i18n.t(`groups.status.${group.status}`)}, ${i18n.t("groups.exchangeOn", { date: i18n.day(group.exchangeAt) })}`;
+  const facts = `${i18n.t("groups.members", { count: group.members ?? 0 })}, ${i18n.t("groups.budget", { amount: i18n.money(group.budget) })}`;
   return (
-    <Link to={`/g/${group.id}`} className="line groups__line">
+    <Link to={`/g/${group.id}`} className="groups__row">
       <span className={`groups__dot groups__dot--${group.status}`} aria-hidden="true" />
       <span className="line__main">
         <span className="line__title">{group.name}</span>
-        <span className="line__meta" style={{ display: "block" }}>
-          {meta.join(", ")}
-        </span>
-        <span className="line__meta" style={{ display: "block" }}>
-          {i18n.t("groups.members", { count: group.members ?? 0 })}
-          {group.isOwner ? `, ${i18n.t("groups.youOrganize").toLowerCase()}` : ""}
-        </span>
+        <span className="line__meta block">{status}</span>
+        <span className="line__meta block">{facts}</span>
       </span>
-      <Icon name="chevronRight" className="line__end" />
+      <Icon name="chevronRight" className="groups__chevron" />
     </Link>
   );
 }

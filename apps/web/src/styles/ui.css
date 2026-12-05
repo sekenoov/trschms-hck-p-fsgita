@@ -407,6 +407,17 @@
   z-index: 2;
 }
 
+.slider__knob[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.slider__knob[aria-disabled="true"] ~ .slider__label,
+.slider:has(.slider__knob[aria-disabled="true"]) .slider__label {
+  animation: none;
+  opacity: 0.5;
+}
+
 .slider--dragging .slider__knob {
   cursor: grabbing;
 }
@@ -907,4 +918,92 @@
   .gift-knob {
     animation: none;
   }
+}
+
+.bsheet {
+  border: 0;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  background: transparent;
+  overflow: visible;
+}
+
+.bsheet::backdrop {
+  background: rgba(10, 20, 14, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.bsheet__body {
+  background: var(--cloud);
+  color: var(--ink);
+  border-radius: 20px 20px 0 0;
+  padding: 10px 20px calc(var(--safe-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bsheet[open] .bsheet__body {
+  transition: transform 0.3s var(--ease-drawer);
+}
+
+@starting-style {
+  .bsheet[open] .bsheet__body {
+    transform: translateY(100%);
+  }
+}
+
+.bsheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(22, 23, 15, 0.2);
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invite__code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--r-ctl);
+  border: 1.5px dashed rgba(22, 23, 15, 0.25);
+  text-align: left;
+  transition: transform 0.12s var(--ease-out), border-color 0.15s var(--ease-out);
+}
+
+.invite__code:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .invite__code:hover {
+    border-color: var(--ink);
+  }
+}
+
+.invite__code b {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+}
+
+.invite__hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
 }

@@ -3,7 +3,8 @@ import { useDeleteMe, useMe, useSignOut, useUpdateMe } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
 import { errorText } from "../lib/errors";
-import { Button, Field, IconLink, Notice } from "../ui/controls";
+import { useNavigate } from "react-router-dom";
+import { Button, Field, IconButton, Notice } from "../ui/controls";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
 import { TelegramSection } from "./TelegramSection";
@@ -17,6 +18,7 @@ export function ProfileScreen() {
   const remove = useDeleteMe();
   const [name, setName] = useState(me?.name ?? "");
   const [confirming, setConfirming] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => setName(me?.name ?? ""), [me?.name]);
 
@@ -25,7 +27,7 @@ export function ProfileScreen() {
   return (
     <Screen theme="cloud">
       <div className="pad topbar">
-        <IconLink icon="back" label={i18n.t("common.back")} to="/" />
+        <IconButton icon="back" label={i18n.t("common.back")} onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate("/"))} />
         <span className="topbar__title">{i18n.t("profile.title")}</span>
         <span style={{ width: 44 }} />
       </div>

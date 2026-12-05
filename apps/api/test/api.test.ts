@@ -105,6 +105,15 @@ describe("groups", () => {
     expect(draw.body.details.receivers).toEqual([members[2]!.id]);
   });
 
+  it("rejects a draw date in the past and lets members reopen their invite after the draw", async () => {
+    const owner = await client().register("Owner");
+    const past = await owner.call("POST", "/groups", { name: "Old", budget: 1, drawAt: new Date(Date.now() - day).toISOString(), exchangeAt: new Date(Date.now() + day).toISOString() });
+    expect(past.body.error).toBe("DRAW_IN_PAST");
+    const { members, group } = await groupOf(["A", "B", "C"]);
+    await members[0]!.call("POST", `/groups/${group.id}/draw`);
+    expect((await members[1]!.call("POST", `/invites/${group.inviteCode}/join`)).status).toBe(200);
+  });
+
   it("closes the group to new members after the draw", async () => {
     const { owner, group } = await groupOf(["Owner", "Bota", "Erlan"]);
     expect((await owner.call("POST", `/groups/${group.id}/draw`)).status).toBe(200);
