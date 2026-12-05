@@ -5,6 +5,7 @@ import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
 import { Button, Field, IconLink, Notice } from "../ui/controls";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
+import { TelegramSection } from "./TelegramSection";
 import "./profile.css";
 
 export function ProfileScreen() {
@@ -61,6 +62,8 @@ export function ProfileScreen() {
           ))}
         </div>
       </section>
+
+      <TelegramSection />
 
       <div className="spacer" />
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useChats } from "../../api/group-hooks";
+import { useTelegramLink } from "../../api/hooks";
 import type { WishlistItem } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { hostOf, STORE_NAMES, storeOf } from "../../lib/stores";
@@ -38,7 +39,20 @@ export function TabScreen({ theme, snow, className, children }: TabScreenProps) 
   );
 }
 
-export function GroupHeader({ end }: { end?: ReactNode }) {
+function NotificationsBell() {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const link = useTelegramLink(!view.me.hasTelegram);
+  if (view.me.hasTelegram || !link.data) return null;
+  return (
+    <Link to="/profile" className="ibtn" aria-label={i18n.t("group.notifications")}>
+      <Icon name="bell" />
+      <span className="ibtn__dot" />
+    </Link>
+  );
+}
+
+export function GroupHeader({ end = <NotificationsBell /> }: { end?: ReactNode }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   return (

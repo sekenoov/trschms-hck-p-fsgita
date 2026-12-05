@@ -7,6 +7,7 @@ export const keys = {
   groups: ["groups"] as const,
   group: (id: string) => ["group", id] as const,
   invite: (code: string) => ["invite", code] as const,
+  telegramLink: ["telegramLink"] as const,
 };
 
 interface AuthResult {
@@ -122,5 +123,26 @@ export function useJoin() {
   return useMutation({
     mutationFn: async (code: string) => (await api.post<{ group: GroupSummary }>(`/invites/${encodeURIComponent(code)}/join`)).group,
     onSuccess: () => client.invalidateQueries({ queryKey: keys.groups }),
+  });
+}
+
+export function useTelegramLink(enabled: boolean) {
+  return useQuery({
+    queryKey: keys.telegramLink,
+    queryFn: async () => (await api.get<{ url: string }>("/me/telegram")).url,
+    enabled,
+    retry: false,
+    staleTime: 20 * 60_000,
+  });
+}
+
+export function useUnlinkTelegram() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete<{ user: User }>("/me/telegram"),
+    onSuccess: ({ user }) => {
+      client.setQueryData(keys.me, user);
+      client.invalidateQueries({ queryKey: keys.telegramLink });
+    },
   });
 }
