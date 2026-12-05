@@ -1,0 +1,52 @@
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import type { Container } from "../container.js";
+import { SANTA_AVATARS } from "../users/santa-avatars.js";
+
+const credentials = z.object({
+  email: z.string().trim().email().max(200),
+  password: z.string().min(8).max(200),
+});
+
+const registration = credentials.extend({ name: z.string().trim().min(1).max(60) });
+
+const profilePatch = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  santaAvatar: z.enum(SANTA_AVATARS).optional(),
+  locale: z.enum(["ru", "kk", "en"]).optional(),
+});
+
+export function authRoutes(app: FastifyInstance, c: Container): void {
+  app.post("/auth/register", async (request, reply) => {
+    const { email, password, name } = registration.parse(request.body);
+    const user = await c.users.register(email, password, name);
+    const token = await c.auth.signIn(reply, user.id);
+    return reply.code(201).send({ user, token });
+  });
+
+  app.post("/auth/login", async (request, reply) => {
+    const { email, password } = credentials.parse(request.body);
+    const user = await c.users.login(email, password);
+    const token = await c.auth.signIn(reply, user.id);
+    return { user, token };
+  });
+
+  app.post("/auth/logout", async (request, reply) => {
+    await c.auth.signOut(request, reply);
+    return reply.code(204).send();
+  });
+
+  app.get("/me", async (request) => ({ user: await c.users.get(await c.auth.userId(request)) }));
+
+  app.patch("/me", async (request) => {
+    const userId = await c.auth.userId(request);
+    return { user: await c.users.update(userId, profilePatch.parse(request.body)) };
+  });
+
+  app.delete("/me", async (request, reply) => {
+    const userId = await c.auth.userId(request);
+    await c.users.delete(userId);
+    await c.auth.signOut(request, reply);
+    return reply.code(204).send();
+  });
+}

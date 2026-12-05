@@ -1,0 +1,162 @@
+import { randomInt } from "node:crypto";
+import { and, asc, count, eq, inArray, or, sql } from "drizzle-orm";
+import type { Database } from "../db/client.js";
+import { exclusions, groups, memberships, users, wishlistItems } from "../db/schema.js";
+import { AppError } from "../http/app-error.js";
+import { GroupAccess, type Group } from "./group-access.js";
+
+export interface GroupInput {
+  name: string;
+  budget: number;
+  drawAt: Date;
+  exchangeAt: Date;
+  revealOnExchange: boolean;
+}
+
+export interface MemberView {
+  id: string;
+  name: string;
+  avatar: string | null;
+  wishlistReady: boolean;
+}
+
+export class GroupService {
+  private static readonly CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+  constructor(
+    private readonly db: Database,
+    private readonly access: GroupAccess,
+  ) {}
+
+  async create(ownerId: string, input: GroupInput) {
+    GroupService.checkDates(input.drawAt, input.exchangeAt);
+    return this.db.transaction(async (tx) => {
+      const [group] = await tx
+        .insert(groups)
+        .values({ ...input, name: input.name.trim(), ownerId, inviteCode: GroupService.newCode() })
+        .returning();
+      await tx.insert(memberships).values({ groupId: group!.id, userId: ownerId });
+      return this.view(group!, ownerId);
+    });
+  }
+
+  async update(groupId: string, userId: string, input: Partial<GroupInput>) {
+    const group = await this.access.owner(groupId, userId);
+    GroupAccess.expectStatus(group, "open");
+    GroupService.checkDates(input.drawAt ?? group.drawAt, input.exchangeAt ?? group.exchangeAt);
+    const [updated] = await this.db.update(groups).set(input).where(eq(groups.id, groupId)).returning();
+    return this.view(updated!, userId);
+  }
+
+  async listMine(userId: string) {
+    const rows = await this.db
+      .select({ group: groups, members: sql<number>`(select count(*) from memberships m where m.group_id = ${groups.id})`.mapWith(Number) })
+      .from(groups)
+      .innerJoin(memberships, eq(memberships.groupId, groups.id))
+      .where(eq(memberships.userId, userId))
+      .orderBy(asc(groups.exchangeAt));
+    return rows.map(({ group, members }) => ({ ...this.view(group, userId), members }));
+  }
+
+  async details(groupId: string, userId: string) {
+    const group = await this.access.member(groupId, userId);
+    return { ...this.view(group, userId), memberList: await this.members(groupId) };
+  }
+
+  async join(code: string, userId: string) {
+    const [group] = await this.db.select().from(groups).where(eq(groups.inviteCode, code.trim().toUpperCase()));
+    if (!group) throw AppError.notFound("INVITE_NOT_FOUND");
+    GroupAccess.expectStatus(group, "open");
+    await this.db.insert(memberships).values({ groupId: group.id, userId }).onConflictDoNothing();
+    return this.view(group, userId);
+  }
+
+  async preview(code: string) {
+    const [group] = await this.db
+      .select({ name: groups.name, budget: groups.budget, exchangeAt: groups.exchangeAt, status: groups.status })
+      .from(groups)
+      .where(eq(groups.inviteCode, code.trim().toUpperCase()));
+    if (!group) throw AppError.notFound("INVITE_NOT_FOUND");
+    return group;
+  }
+
+  async removeMember(groupId: string, actorId: string, memberId: string): Promise<void> {
+    const group = actorId === memberId ? await this.access.member(groupId, actorId) : await this.access.owner(groupId, actorId);
+    GroupAccess.expectStatus(group, "open");
+    if (group.ownerId === memberId) throw AppError.conflict("OWNER_CANNOT_LEAVE");
+    await this.db.transaction(async (tx) => {
+      await tx.delete(memberships).where(and(eq(memberships.groupId, groupId), eq(memberships.userId, memberId)));
+      await tx
+        .delete(exclusions)
+        .where(and(eq(exclusions.groupId, groupId), or(eq(exclusions.userA, memberId), eq(exclusions.userB, memberId))));
+    });
+  }
+
+  async listExclusions(groupId: string, userId: string) {
+    await this.access.owner(groupId, userId);
+    return this.db
+      .select({ id: exclusions.id, a: exclusions.userA, b: exclusions.userB })
+      .from(exclusions)
+      .where(eq(exclusions.groupId, groupId));
+  }
+
+  async addExclusion(groupId: string, userId: string, a: string, b: string) {
+    const group = await this.access.owner(groupId, userId);
+    GroupAccess.expectStatus(group, "open");
+    if (a === b) throw AppError.badRequest("SAME_PERSON");
+    const [first, second] = [a, b].sort() as [string, string];
+    const [{ value }] = (await this.db
+      .select({ value: count() })
+      .from(memberships)
+      .where(and(eq(memberships.groupId, groupId), inArray(memberships.userId, [first, second])))) as [{ value: number }];
+    if (value !== 2) throw AppError.badRequest("NOT_MEMBERS");
+    const [row] = await this.db
+      .insert(exclusions)
+      .values({ groupId, userA: first, userB: second })
+      .onConflictDoNothing()
+      .returning({ id: exclusions.id, a: exclusions.userA, b: exclusions.userB });
+    return row ?? { id: null, a: first, b: second };
+  }
+
+  async removeExclusion(groupId: string, userId: string, exclusionId: string): Promise<void> {
+    const group = await this.access.owner(groupId, userId);
+    GroupAccess.expectStatus(group, "open");
+    await this.db.delete(exclusions).where(and(eq(exclusions.groupId, groupId), eq(exclusions.id, exclusionId)));
+  }
+
+  private async members(groupId: string): Promise<MemberView[]> {
+    return this.db
+      .select({
+        id: users.id,
+        name: users.name,
+        avatar: users.avatar,
+        wishlistReady: sql<boolean>`exists (select 1 from ${wishlistItems} w where w.group_id = ${groupId} and w.user_id = ${users.id})`,
+      })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .where(eq(memberships.groupId, groupId))
+      .orderBy(asc(memberships.joinedAt));
+  }
+
+  private view(group: Group, userId: string) {
+    return {
+      id: group.id,
+      name: group.name,
+      budget: group.budget,
+      drawAt: group.drawAt,
+      exchangeAt: group.exchangeAt,
+      status: group.status,
+      revealOnExchange: group.revealOnExchange,
+      isOwner: group.ownerId === userId,
+      inviteCode: group.ownerId === userId ? group.inviteCode : undefined,
+    };
+  }
+
+  private static checkDates(drawAt: Date, exchangeAt: Date): void {
+    if (exchangeAt.getTime() <= drawAt.getTime()) throw AppError.badRequest("EXCHANGE_BEFORE_DRAW");
+  }
+
+  private static newCode(): string {
+    return Array.from({ length: 6 }, () => GroupService.CODE_ALPHABET[randomInt(GroupService.CODE_ALPHABET.length)]).join("");
+  }
+}

@@ -1,0 +1,74 @@
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import type { Container } from "../container.js";
+
+const groupInput = z.object({
+  name: z.string().trim().min(1).max(80),
+  budget: z.number().int().min(0).max(10_000_000),
+  drawAt: z.coerce.date(),
+  exchangeAt: z.coerce.date(),
+  revealOnExchange: z.boolean().default(true),
+});
+
+const params = z.object({ id: z.string().uuid() });
+const memberParams = params.extend({ userId: z.string().uuid() });
+const exclusionParams = params.extend({ exclusionId: z.string().uuid() });
+const code = z.object({ code: z.string().trim().min(4).max(12) });
+const pair = z.object({ a: z.string().uuid(), b: z.string().uuid() });
+
+export function groupRoutes(app: FastifyInstance, c: Container): void {
+  app.post("/groups", async (request, reply) => {
+    const userId = await c.auth.userId(request);
+    return reply.code(201).send({ group: await c.groups.create(userId, groupInput.parse(request.body)) });
+  });
+
+  app.get("/groups", async (request) => ({ groups: await c.groups.listMine(await c.auth.userId(request)) }));
+
+  app.get("/groups/:id", async (request) => {
+    const userId = await c.auth.userId(request);
+    return { group: await c.groups.details(params.parse(request.params).id, userId) };
+  });
+
+  app.patch("/groups/:id", async (request) => {
+    const userId = await c.auth.userId(request);
+    const { id } = params.parse(request.params);
+    return { group: await c.groups.update(id, userId, groupInput.partial().parse(request.body)) };
+  });
+
+  app.get("/invites/:code", async (request) => ({ group: await c.groups.preview(code.parse(request.params).code) }));
+
+  app.post("/invites/:code/join", async (request) => {
+    const userId = await c.auth.userId(request);
+    return { group: await c.groups.join(code.parse(request.params).code, userId) };
+  });
+
+  app.delete("/groups/:id/members/:userId", async (request, reply) => {
+    const actorId = await c.auth.userId(request);
+    const { id, userId } = memberParams.parse(request.params);
+    await c.groups.removeMember(id, actorId, userId);
+    return reply.code(204).send();
+  });
+
+  app.get("/groups/:id/exclusions", async (request) => {
+    const userId = await c.auth.userId(request);
+    return { exclusions: await c.groups.listExclusions(params.parse(request.params).id, userId) };
+  });
+
+  app.post("/groups/:id/exclusions", async (request, reply) => {
+    const userId = await c.auth.userId(request);
+    const { a, b } = pair.parse(request.body);
+    return reply.code(201).send({ exclusion: await c.groups.addExclusion(params.parse(request.params).id, userId, a, b) });
+  });
+
+  app.delete("/groups/:id/exclusions/:exclusionId", async (request, reply) => {
+    const userId = await c.auth.userId(request);
+    const { id, exclusionId } = exclusionParams.parse(request.params);
+    await c.groups.removeExclusion(id, userId, exclusionId);
+    return reply.code(204).send();
+  });
+
+  app.post("/groups/:id/draw", async (request) => {
+    const userId = await c.auth.userId(request);
+    return c.draws.runByOwner(params.parse(request.params).id, userId);
+  });
+}
