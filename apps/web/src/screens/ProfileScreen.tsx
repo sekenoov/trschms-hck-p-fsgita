@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+import { useDeleteMe, useMe, useSignOut, useUpdateMe } from "../api/hooks";
+import { useI18n } from "../i18n/I18nProvider";
+import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
+import { Button, Field, IconLink, Notice } from "../ui/controls";
+import { LanguageSwitch } from "../ui/LanguageSwitch";
+import { Screen } from "../ui/Screen";
+import "./profile.css";
+
+export function ProfileScreen() {
+  const { i18n } = useI18n();
+  const { data: me } = useMe();
+  const update = useUpdateMe();
+  const signOut = useSignOut();
+  const remove = useDeleteMe();
+  const [name, setName] = useState(me?.name ?? "");
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => setName(me?.name ?? ""), [me?.name]);
+
+  if (!me) return null;
+
+  return (
+    <Screen theme="cloud">
+      <div className="pad topbar">
+        <IconLink icon="back" label={i18n.t("common.back")} to="/" />
+        <span className="topbar__title">{i18n.t("profile.title")}</span>
+        <span style={{ width: 44 }} />
+      </div>
+
+      <section className="pad stack-v profile__section">
+        <Field
+          label={i18n.t("profile.name")}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => name.trim() && name !== me.name && update.mutate({ name })}
+          maxLength={60}
+        />
+        <div className="field">
+          <span className="field__label">{i18n.t("profile.language")}</span>
+          <LanguageSwitch persist />
+        </div>
+      </section>
+
+      <section className="pad profile__section">
+        <h2 className="title-m">{i18n.t("profile.santaAvatar")}</h2>
+        <p className="muted profile__hint">{i18n.t("profile.santaAvatarHint")}</p>
+        <div className="profile__santas" role="radiogroup" aria-label={i18n.t("profile.santaAvatar")}>
+          {Object.keys(SANTA_IMAGES).map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={me.santaAvatar === key}
+              aria-label={i18n.t(`santa.${key}` as "santa.moroz")}
+              className="profile__santa"
+              onClick={() => update.mutate({ santaAvatar: key })}
+            >
+              <SantaAvatar value={key} size={64} />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="spacer" />
+
+      <section className="pad stack-v profile__section">
+        <Button variant="soft" onClick={() => signOut.mutate()} busy={signOut.isPending}>
+          {i18n.t("profile.logout")}
+        </Button>
+        {confirming ? (
+          <>
+            <Notice>{i18n.t("profile.deleteConfirm")}</Notice>
+            <Button variant="danger" icon="trash" onClick={() => remove.mutate()} busy={remove.isPending}>
+              {i18n.t("profile.deleteYes")}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              {i18n.t("common.cancel")}
+            </Button>
+          </>
+        ) : (
+          <Button variant="danger" onClick={() => setConfirming(true)}>
+            {i18n.t("profile.delete")}
+          </Button>
+        )}
+      </section>
+    </Screen>
+  );
+}

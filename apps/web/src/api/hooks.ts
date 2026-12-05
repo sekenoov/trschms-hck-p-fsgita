@@ -1,0 +1,122 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api, ApiError } from "./client";
+import type { GroupDetails, GroupSummary, InvitePreview, User } from "./types";
+
+export const keys = {
+  me: ["me"] as const,
+  groups: ["groups"] as const,
+  group: (id: string) => ["group", id] as const,
+  invite: (code: string) => ["invite", code] as const,
+};
+
+interface AuthResult {
+  user: User;
+  token: string;
+}
+
+export function useMe() {
+  return useQuery({
+    queryKey: keys.me,
+    queryFn: async () => {
+      if (!api.tokens.get()) return null;
+      try {
+        return (await api.get<{ user: User }>("/me")).user;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          api.tokens.clear();
+          return null;
+        }
+        throw error;
+      }
+    },
+    staleTime: Infinity,
+  });
+}
+
+function useAuthMutation<V>(path: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (values: V) => api.post<AuthResult>(path, values),
+    onSuccess: ({ user, token }) => {
+      api.tokens.set(token);
+      client.setQueryData(keys.me, user);
+    },
+  });
+}
+
+export const useSignIn = () => useAuthMutation<{ email: string; password: string }>("/auth/login");
+
+export const useSignUp = () => useAuthMutation<{ email: string; password: string; name: string }>("/auth/register");
+
+export function useSignOut() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post("/auth/logout"),
+    onSettled: () => {
+      api.tokens.clear();
+      client.clear();
+      client.setQueryData(keys.me, null);
+    },
+  });
+}
+
+export function useUpdateMe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: Partial<Pick<User, "name" | "santaAvatar" | "locale">>) => api.patch<{ user: User }>("/me", patch),
+    onSuccess: ({ user }) => client.setQueryData(keys.me, user),
+  });
+}
+
+export function useDeleteMe() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete("/me"),
+    onSuccess: () => {
+      api.tokens.clear();
+      client.clear();
+      client.setQueryData(keys.me, null);
+    },
+  });
+}
+
+export function useGroups() {
+  return useQuery({ queryKey: keys.groups, queryFn: async () => (await api.get<{ groups: GroupSummary[] }>("/groups")).groups });
+}
+
+export function useGroup(id: string) {
+  return useQuery({ queryKey: keys.group(id), queryFn: async () => (await api.get<{ group: GroupDetails }>(`/groups/${id}`)).group });
+}
+
+export interface GroupInput {
+  name: string;
+  budget: number;
+  drawAt: string;
+  exchangeAt: string;
+  revealOnExchange: boolean;
+}
+
+export function useCreateGroup() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: GroupInput) => (await api.post<{ group: GroupSummary }>("/groups", input)).group,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.groups }),
+  });
+}
+
+export function useInvite(code: string) {
+  return useQuery({
+    queryKey: keys.invite(code),
+    queryFn: async () => (await api.get<{ group: InvitePreview }>(`/invites/${encodeURIComponent(code)}`)).group,
+    enabled: code.length >= 4,
+    retry: false,
+  });
+}
+
+export function useJoin() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (code: string) => (await api.post<{ group: GroupSummary }>(`/invites/${encodeURIComponent(code)}/join`)).group,
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.groups }),
+  });
+}

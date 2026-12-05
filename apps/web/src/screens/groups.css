@@ -1,0 +1,49 @@
+.groups__gift {
+  position: absolute;
+  right: -30px;
+  top: calc(var(--safe-top) + 72px);
+  width: 190px;
+  transform: rotate(10deg);
+  filter: drop-shadow(0 18px 16px rgba(40, 30, 10, 0.22));
+  pointer-events: none;
+}
+
+.groups__title {
+  margin-top: 36px;
+  max-width: 230px;
+}
+
+.groups__list {
+  margin-top: 28px;
+}
+
+.groups__empty {
+  font-size: 16px;
+  line-height: 22px;
+  max-width: 300px;
+}
+
+.groups__line {
+  align-items: flex-start;
+}
+
+.groups__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-top: 6px;
+  flex: none;
+  background: var(--gold);
+}
+
+.groups__dot--drawn {
+  background: var(--cranberry);
+}
+
+.groups__dot--revealed {
+  background: var(--spruce);
+}
+
+.groups__actions {
+  margin-top: 24px;
+}

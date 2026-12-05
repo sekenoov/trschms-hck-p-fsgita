@@ -1,0 +1,32 @@
+.auth__top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.auth__hat {
+  width: 62%;
+  margin: 4px auto 0;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 24px 20px rgba(0, 0, 0, 0.35));
+}
+
+.auth__head {
+  margin-top: 8px;
+}
+
+.auth__tagline {
+  font-size: 16px;
+  line-height: 22px;
+  margin-top: 10px;
+  max-width: 340px;
+}
+
+.auth__form {
+  margin-top: 24px;
+}
+
+.auth__switch {
+  align-self: center;
+  margin-top: 4px;
+  min-height: 44px;
+}

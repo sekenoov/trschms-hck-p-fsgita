@@ -1,0 +1,9 @@
+{
+  "name": "Тайный Санта",
+  "short_name": "Санта",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1f3a2b",
+  "theme_color": "#1f3a2b",
+  "icons": [{ "src": "/img/bauble.png", "sizes": "480x480", "type": "image/png" }]
+}
