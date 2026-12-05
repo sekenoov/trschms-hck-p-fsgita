@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { buildApp } from "../../src/app.js";
 import { Container } from "../../src/container.js";
+import type { Database } from "../../src/db/client.js";
 import * as schema from "../../src/db/schema.js";
 import { RecordingNotifier } from "../../src/notifications/notifier.js";
 
@@ -27,6 +28,8 @@ export async function createTestDatabase(): Promise<string> {
 
 export interface TestApp {
   app: FastifyInstance;
+  db: Database;
+  container: Container;
   notifier: RecordingNotifier;
   reset(): Promise<void>;
   close(): Promise<void>;
@@ -40,6 +43,8 @@ export async function createTestApp(url: string): Promise<TestApp> {
   const app = await buildApp({ db, container, webOrigin: "http://localhost:5173", logger: false });
   return {
     app,
+    db,
+    container,
     notifier,
     async reset() {
       await db.execute(sql`truncate users, groups, sessions cascade`);

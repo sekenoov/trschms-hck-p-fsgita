@@ -1,0 +1,84 @@
+import { AppError } from "../http/app-error.js";
+import { NotificationTexts, type Locale } from "../notifications/notification-texts.js";
+import type { UserService } from "../users/user-service.js";
+import type { LinkTokens } from "./link-tokens.js";
+import type { TelegramApi, TelegramUpdate } from "./telegram-api.js";
+
+interface Logger {
+  error(error: unknown): void;
+}
+
+export class TelegramBot {
+  private static readonly POLL_SECONDS = 25;
+  private static readonly RETRY_MS = 5000;
+  private offset = 0;
+  private running = false;
+  private abort = new AbortController();
+
+  constructor(
+    private readonly api: TelegramApi,
+    private readonly users: UserService,
+    private readonly tokens: LinkTokens,
+    private readonly texts: NotificationTexts,
+    private readonly log: Logger,
+  ) {}
+
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    void this.poll();
+  }
+
+  stop(): void {
+    this.running = false;
+    this.abort.abort();
+  }
+
+  async handle(update: TelegramUpdate): Promise<void> {
+    const message = update.message;
+    if (!message?.text || !message.from || message.chat.type !== "private") return;
+    const [command, payload] = message.text.trim().split(/\s+/);
+    const chatId = message.chat.id;
+    const fallback = NotificationTexts.locale(message.from.language_code?.slice(0, 2));
+    if (command === "/start" && payload) return this.link(chatId, payload, fallback);
+    if (command === "/stop") return this.unlink(chatId, fallback);
+    await this.say(chatId, "howToLink", fallback);
+  }
+
+  private async link(chatId: number, token: string, fallback: Locale): Promise<void> {
+    const userId = this.tokens.verify(token);
+    if (!userId) return this.say(chatId, "howToLink", fallback);
+    try {
+      const user = await this.users.linkTelegram(userId, chatId);
+      await this.say(chatId, "linked", user.locale);
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      await this.say(chatId, error.code === "TELEGRAM_TAKEN" ? "taken" : "howToLink", fallback);
+    }
+  }
+
+  private async unlink(chatId: number, fallback: Locale): Promise<void> {
+    const locale = await this.users.unlinkTelegramChat(chatId);
+    await this.say(chatId, locale ? "stopped" : "howToLink", locale ?? fallback);
+  }
+
+  private say(chatId: number, key: "linked" | "howToLink" | "taken" | "stopped", locale: Locale): Promise<void> {
+    return this.api.sendMessage(chatId, this.texts.reply(key, locale));
+  }
+
+  private async poll(): Promise<void> {
+    while (this.running) {
+      try {
+        const updates = await this.api.getUpdates(this.offset, TelegramBot.POLL_SECONDS, this.abort.signal);
+        for (const update of updates) {
+          this.offset = update.update_id + 1;
+          await this.handle(update).catch((error) => this.log.error(error));
+        }
+      } catch (error) {
+        if (!this.running) return;
+        this.log.error(error);
+        await new Promise((resolve) => setTimeout(resolve, TelegramBot.RETRY_MS));
+      }
+    }
+  }
+}

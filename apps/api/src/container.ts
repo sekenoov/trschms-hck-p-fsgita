@@ -5,10 +5,12 @@ import { ChatService } from "./chat/chat-service.js";
 import type { Database } from "./db/client.js";
 import { DrawService } from "./draw/draw-service.js";
 import { SecretSantaDraw } from "./draw/secret-santa-draw.js";
+import { ExchangeReminders } from "./exchange/exchange-reminders.js";
 import { ExchangeService } from "./exchange/exchange-service.js";
 import { GroupAccess } from "./groups/group-access.js";
 import { GroupService } from "./groups/group-service.js";
 import type { Notifier } from "./notifications/notifier.js";
+import type { TelegramLinks } from "./telegram/telegram-links.js";
 import { UserService } from "./users/user-service.js";
 import { WishlistService } from "./wishlist/wishlist-service.js";
 
@@ -17,6 +19,7 @@ export interface ContainerOptions {
   notifier: Notifier;
   secureCookies: boolean;
   draw?: SecretSantaDraw;
+  telegramLinks?: TelegramLinks;
 }
 
 export class Container {
@@ -27,8 +30,10 @@ export class Container {
   readonly draws: DrawService;
   readonly exchange: ExchangeService;
   readonly chat: ChatService;
+  readonly reminders: ExchangeReminders;
+  readonly telegramLinks: TelegramLinks | null;
 
-  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw() }: ContainerOptions) {
+  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw(), telegramLinks }: ContainerOptions) {
     const access = new GroupAccess(db);
     this.auth = new Authenticator(new SessionStore(db), secureCookies);
     this.users = new UserService(db, new PasswordHasher());
@@ -37,5 +42,7 @@ export class Container {
     this.draws = new DrawService(db, access, draw, notifier);
     this.exchange = new ExchangeService(db, access, this.wishlist, notifier);
     this.chat = new ChatService(db, access, notifier);
+    this.reminders = new ExchangeReminders(db, notifier);
+    this.telegramLinks = telegramLinks ?? null;
   }
 }

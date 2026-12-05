@@ -49,6 +49,7 @@ export const groups = pgTable("groups", {
   ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   status: groupStatus("status").notNull().default("open"),
   revealOnExchange: boolean("reveal_on_exchange").notNull().default(true),
+  exchangeRemindedAt: timestamp("exchange_reminded_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

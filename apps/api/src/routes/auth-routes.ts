@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Container } from "../container.js";
+import { AppError } from "../http/app-error.js";
 import { SANTA_AVATARS } from "../users/santa-avatars.js";
 
 const credentials = z.object({
@@ -42,6 +43,14 @@ export function authRoutes(app: FastifyInstance, c: Container): void {
     const userId = await c.auth.userId(request);
     return { user: await c.users.update(userId, profilePatch.parse(request.body)) };
   });
+
+  app.get("/me/telegram", async (request) => {
+    const userId = await c.auth.userId(request);
+    if (!c.telegramLinks) throw AppError.notFound("TELEGRAM_OFF");
+    return { url: await c.telegramLinks.url(userId) };
+  });
+
+  app.delete("/me/telegram", async (request) => ({ user: await c.users.unlinkTelegram(await c.auth.userId(request)) }));
 
   app.delete("/me", async (request, reply) => {
     const userId = await c.auth.userId(request);

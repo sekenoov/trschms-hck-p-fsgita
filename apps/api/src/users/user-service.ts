@@ -1,4 +1,4 @@
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
 import type { PasswordHasher } from "../auth/password-hasher.js";
 import type { Database } from "../db/client.js";
 import { assignments, groups, memberships, users } from "../db/schema.js";
@@ -52,6 +52,31 @@ export class UserService {
     if (existing) return this.toPublic(existing);
     const [user] = await this.db.insert(users).values({ telegramId, name, avatar }).returning();
     return this.toPublic(user!);
+  }
+
+  async linkTelegram(userId: string, telegramId: number): Promise<PublicUser> {
+    const [owner] = await this.db.select({ id: users.id }).from(users).where(eq(users.telegramId, telegramId));
+    if (owner && owner.id !== userId) throw AppError.conflict("TELEGRAM_TAKEN");
+    const [user] = await this.db.update(users).set({ telegramId }).where(eq(users.id, userId)).returning();
+    if (!user) throw AppError.notFound("USER_NOT_FOUND");
+    return this.toPublic(user);
+  }
+
+  async unlinkTelegram(userId: string): Promise<PublicUser> {
+    const [user] = await this.db.select().from(users).where(eq(users.id, userId));
+    if (!user) throw AppError.unauthorized();
+    if (!user.email) throw AppError.conflict("TELEGRAM_ONLY_LOGIN");
+    const [updated] = await this.db.update(users).set({ telegramId: null }).where(eq(users.id, userId)).returning();
+    return this.toPublic(updated!);
+  }
+
+  async unlinkTelegramChat(telegramId: number): Promise<PublicUser["locale"] | null> {
+    const [user] = await this.db
+      .update(users)
+      .set({ telegramId: null })
+      .where(and(eq(users.telegramId, telegramId), isNotNull(users.email)))
+      .returning({ locale: users.locale });
+    return user?.locale ?? null;
   }
 
   async get(id: string): Promise<PublicUser> {

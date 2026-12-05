@@ -1,0 +1,1 @@
+ALTER TABLE "groups" ADD COLUMN "exchange_reminded_at" timestamp with time zone;
