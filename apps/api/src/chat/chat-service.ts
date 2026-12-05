@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, ne } from "drizzle-orm";
 import type { Database } from "../db/client.js";
 import { assignments, messages } from "../db/schema.js";
 import { GroupAccess } from "../groups/group-access.js";
@@ -24,6 +24,11 @@ export interface MessageView {
   read: boolean;
 }
 
+export interface ChatSummary {
+  last: MessageView | null;
+  unread: number;
+}
+
 export class ChatService {
   static readonly MAX_LENGTH = 2000;
 
@@ -45,6 +50,11 @@ export class ChatService {
       .where(eq(messages.assignmentId, thread.assignmentId))
       .orderBy(asc(messages.createdAt));
     return rows.map((m) => ChatService.view(m, thread.mySide));
+  }
+
+  async overview(groupId: string, userId: string): Promise<Record<ChatWith, ChatSummary>> {
+    const [santa, recipient] = await Promise.all([this.summary(groupId, userId, "santa"), this.summary(groupId, userId, "recipient")]);
+    return { santa, recipient };
   }
 
   async send(groupId: string, userId: string, chatWith: ChatWith, body: string): Promise<{ message: MessageView; thread: Thread }> {
@@ -74,6 +84,21 @@ export class ChatService {
       otherUserId: iAmGiver ? row.receiverId : row.giverId,
       groupName: group.name,
     };
+  }
+
+  private async summary(groupId: string, userId: string, chatWith: ChatWith): Promise<ChatSummary> {
+    const thread = await this.thread(groupId, userId, chatWith);
+    const [last] = await this.db
+      .select()
+      .from(messages)
+      .where(eq(messages.assignmentId, thread.assignmentId))
+      .orderBy(desc(messages.createdAt))
+      .limit(1);
+    const [unread] = await this.db
+      .select({ value: count() })
+      .from(messages)
+      .where(and(eq(messages.assignmentId, thread.assignmentId), ne(messages.side, thread.mySide), isNull(messages.readAt)));
+    return { last: last ? ChatService.view(last, thread.mySide) : null, unread: unread?.value ?? 0 };
   }
 
   static view(message: typeof messages.$inferSelect, mySide: Side): MessageView {

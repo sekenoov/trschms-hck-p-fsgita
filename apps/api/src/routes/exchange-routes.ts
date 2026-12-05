@@ -94,6 +94,11 @@ export function exchangeRoutes(app: FastifyInstance, c: Container): void {
     return { pairs: await c.exchange.reveal(params.parse(request.params).id, userId) };
   });
 
+  app.get("/groups/:id/chats", async (request) => {
+    const userId = await c.auth.userId(request);
+    return { chats: await c.chat.overview(params.parse(request.params).id, userId) };
+  });
+
   app.get("/groups/:id/chat/:with", async (request) => {
     const userId = await c.auth.userId(request);
     const p = chatParams.parse(request.params);

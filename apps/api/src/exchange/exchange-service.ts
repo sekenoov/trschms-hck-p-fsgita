@@ -26,6 +26,7 @@ export class ExchangeService {
       wishlist: await this.wishlist.read(group.id, assignment.receiverId),
       boughtAt: assignment.boughtAt,
       receivedAt: assignment.receivedAt,
+      thanks: assignment.thanks,
     };
   }
 

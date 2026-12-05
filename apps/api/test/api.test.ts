@@ -140,13 +140,16 @@ describe("exchange", () => {
       }
     }
     const ownerRecipient = await owner.call("GET", `/groups/${group.id}/recipient`);
-    expect(Object.keys(ownerRecipient.body)).toEqual(["receiver", "wishlist", "boughtAt", "receivedAt"]);
+    expect(Object.keys(ownerRecipient.body)).toEqual(["receiver", "wishlist", "boughtAt", "receivedAt", "thanks"]);
     expect(ownerRecipient.body.receiver.id).toBe(pairs.get(owner.id));
 
     const giver = members[1]!;
     const receiverId = pairs.get(giver.id)!;
     const receiver = members.find((m) => m.id === receiverId)!;
     await giver.call("POST", `/groups/${group.id}/chat/recipient`, { body: "Какой объём кружки?" });
+    const unread = await receiver.call("GET", `/groups/${group.id}/chats`);
+    expect(unread.body.chats.santa).toMatchObject({ unread: 1, last: { mine: false, body: "Какой объём кружки?" } });
+    expect(unread.raw).not.toContain(giver.id);
     const inbox = await receiver.call("GET", `/groups/${group.id}/chat/santa`);
     expect(inbox.body.messages).toHaveLength(1);
     expect(inbox.body.messages[0]).toMatchObject({ mine: false, body: "Какой объём кружки?" });
@@ -155,6 +158,7 @@ describe("exchange", () => {
     await receiver.call("POST", `/groups/${group.id}/chat/santa`, { body: "350 мл" });
     const outbox = await giver.call("GET", `/groups/${group.id}/chat/recipient`);
     expect(outbox.body.messages.map((m: { mine: boolean }) => m.mine)).toEqual([true, false]);
+    expect((await receiver.call("GET", `/groups/${group.id}/chats`)).body.chats.santa.unread).toBe(0);
 
     await giver.call("PUT", `/groups/${group.id}/bought`, { bought: true });
     await receiver.call("PUT", `/groups/${group.id}/received`, { received: true, thanks: "Спасибо, Санта" });
