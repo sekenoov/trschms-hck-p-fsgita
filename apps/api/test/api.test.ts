@@ -55,6 +55,17 @@ describe("auth", () => {
     expect((await client().call("POST", "/auth/register", { email: "a@test.kz", password: "snowflake-2026", name: "A" })).status).toBe(409);
   });
 
+  it("lets the web app call every method across origins", async () => {
+    for (const method of ["PUT", "PATCH", "DELETE"]) {
+      const preflight = await t.app.inject({
+        method: "OPTIONS",
+        url: "/me",
+        headers: { origin: "http://localhost:5173", "access-control-request-method": method },
+      });
+      expect(preflight.headers["access-control-allow-methods"]).toContain(method);
+    }
+  });
+
   it("needs a session for private routes", async () => {
     expect((await client().call("GET", "/me")).status).toBe(401);
     expect((await client().call("GET", "/groups")).status).toBe(401);

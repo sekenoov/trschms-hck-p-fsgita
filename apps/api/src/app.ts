@@ -20,7 +20,7 @@ export interface AppOptions {
 export async function buildApp({ db, container, webOrigin, logger }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger, trustProxy: true });
 
-  await app.register(cors, { origin: webOrigin.split(","), credentials: true });
+  await app.register(cors, { origin: webOrigin.split(","), credentials: true, methods: ["GET", "POST", "PUT", "PATCH", "DELETE"] });
   await app.register(cookie);
 
   app.setErrorHandler((error, request, reply) => {

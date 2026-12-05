@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useDeleteMe, useMe, useSignOut, useUpdateMe } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
+import { errorText } from "../lib/errors";
 import { Button, Field, IconLink, Notice } from "../ui/controls";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
@@ -74,6 +75,7 @@ export function ProfileScreen() {
         {confirming ? (
           <>
             <Notice>{i18n.t("profile.deleteConfirm")}</Notice>
+            {remove.error && <Notice>{errorText(i18n, remove.error)}</Notice>}
             <Button variant="danger" icon="trash" onClick={() => remove.mutate()} busy={remove.isPending}>
               {i18n.t("profile.deleteYes")}
             </Button>
