@@ -4,11 +4,12 @@ import { useI18n } from "../i18n/I18nProvider";
 import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
 import { errorText } from "../lib/errors";
 import { useNavigate } from "react-router-dom";
-import { Button, Field, IconButton, Notice } from "../ui/controls";
+import { Button, Field, Notice } from "../ui/controls";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
 import { TelegramSection } from "./TelegramSection";
 import "./profile.css";
+import { TopBar } from "../ui/TopBar";
 
 export function ProfileScreen() {
   const { i18n } = useI18n();
@@ -26,11 +27,7 @@ export function ProfileScreen() {
 
   return (
     <Screen theme="cloud">
-      <div className="pad topbar">
-        <IconButton icon="back" label={i18n.t("common.back")} onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate("/"))} />
-        <span className="topbar__title">{i18n.t("profile.title")}</span>
-        <span style={{ width: 44 }} />
-      </div>
+      <TopBar back={{ label: i18n.t("common.back"), onClick: () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate("/")) }} title={i18n.t("profile.title")} end={null} />
 
       <section className="pad stack-v profile__section">
         <Field

@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useChats } from "../../api/group-hooks";
-import { useTelegramLink } from "../../api/hooks";
 import type { WishlistItem } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { hostOf, STORE_NAMES, storeOf } from "../../lib/stores";
-import { IconLink } from "../../ui/controls";
+import { TopBar } from "../../ui/TopBar";
 import { Dock } from "../../ui/Dock";
 import { Icon } from "../../ui/Icon";
 import { Screen, type Theme } from "../../ui/Screen";
@@ -39,32 +37,10 @@ export function TabScreen({ theme, snow, className, children }: TabScreenProps) 
   );
 }
 
-function ProfileButton() {
-  const { i18n } = useI18n();
-  const view = useGroupView();
-  const link = useTelegramLink(!view.me.hasTelegram);
-  const nudge = !view.me.hasTelegram && Boolean(link.data);
-  return (
-    <Link to="/profile" className="ibtn" aria-label={i18n.t(nudge ? "group.notifications" : "profile.title")}>
-      <Icon name="user" />
-      {nudge && <span className="ibtn__dot" />}
-    </Link>
-  );
-}
-
 export function GroupHeader() {
   const { i18n } = useI18n();
   const view = useGroupView();
-  return (
-    <header className="pad ghead">
-      <IconLink icon="back" label={i18n.t("group.allGroups")} to="/" />
-      <div className="ghead__group">
-        <span className="kicker">{i18n.t(view.isOwner ? "group.organizer" : "group.kicker")}</span>
-        <span className="ghead__name">{view.details.name}</span>
-      </div>
-      <ProfileButton />
-    </header>
-  );
+  return <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={view.details.name} />;
 }
 
 function itemMeta(i18n: ReturnType<typeof useI18n>["i18n"], item: WishlistItem): string {

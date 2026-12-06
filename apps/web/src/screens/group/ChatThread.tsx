@@ -187,8 +187,9 @@ export function ChatThread() {
   return (
     <Screen theme="night" snow={0.45} className="thread">
       <header className="thread__head">
-        <Link to={view.path("chat")} className="thread__back" aria-label={i18n.t("common.back")}>
-          <Icon name="back" size={24} />
+        <Link to={view.path("chat")} className="thread__back">
+          <Icon name="back" size={22} />
+          <span>{i18n.t("chat.title")}</span>
           {otherUnread > 0 && <em className="tabular">{otherUnread}</em>}
         </Link>
         <div className="thread__title">

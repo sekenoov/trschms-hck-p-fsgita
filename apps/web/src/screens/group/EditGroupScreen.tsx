@@ -1,10 +1,10 @@
 import { Navigate, useNavigate } from "react-router-dom";
 import { useUpdateGroup } from "../../api/group-hooks";
 import { useI18n } from "../../i18n/I18nProvider";
-import { IconLink } from "../../ui/controls";
 import { Screen } from "../../ui/Screen";
 import { GroupForm } from "../GroupForm";
 import { useGroupView } from "./group-view";
+import { TopBar } from "../../ui/TopBar";
 
 export function EditGroupScreen() {
   const { i18n } = useI18n();
@@ -15,11 +15,7 @@ export function EditGroupScreen() {
 
   return (
     <Screen theme="frost">
-      <div className="pad topbar">
-        <IconLink icon="back" label={i18n.t("common.back")} to={view.path("group")} />
-        <span className="topbar__title">{i18n.t("edit.title")}</span>
-        <span style={{ width: 44 }} />
-      </div>
+      <TopBar back={{ to: view.path("group"), label: i18n.t("tabs.group") }} title={i18n.t("edit.title")} end={null} />
       <GroupForm
         initial={view.details}
         submitLabel={i18n.t("common.save")}

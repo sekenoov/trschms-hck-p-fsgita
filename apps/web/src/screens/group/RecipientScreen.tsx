@@ -12,6 +12,7 @@ import { GlyphIcon } from "../../ui/StoreIcon";
 import { useGroupView } from "./group-view";
 import { ItemLine } from "./parts";
 import "./group.css";
+import { TopBar } from "../../ui/TopBar";
 
 function BoughtFace({ label }: { label: string }) {
   return (
@@ -48,11 +49,11 @@ export function RecipientScreen() {
   const wishlist = data?.wishlist;
   return (
     <Screen theme="cranberry" snow={0.8} className="rcp">
-      <div className="pad topbar">
-        <IconLink icon="back" label={i18n.t("common.back")} to={view.path()} />
-        <span className="topbar__title">{i18n.t("recipient.title")}</span>
-        <IconLink icon="chat" label={i18n.t("recipient.chat")} to={view.path("chat/recipient")} />
-      </div>
+      <TopBar
+        back={{ to: view.path(), label: i18n.t("tabs.exchange") }}
+        title={i18n.t("recipient.title")}
+        end={<IconLink icon="chat" label={i18n.t("recipient.chat")} to={view.path("chat/recipient")} />}
+      />
       {data && wishlist && (
         <>
           <PaperSheet

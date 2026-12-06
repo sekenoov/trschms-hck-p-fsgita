@@ -9,6 +9,8 @@ function localInput(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
 export function defaultGroupInput(): GroupInput {
   const draw = new Date();
   draw.setDate(draw.getDate() + 1);
@@ -21,16 +23,17 @@ export function defaultGroupInput(): GroupInput {
 interface GroupFormProps {
   initial: GroupInput;
   submitLabel: string;
+  note?: string;
   busy: boolean;
   error: unknown;
   onSubmit(input: GroupInput): void;
 }
 
-export function GroupForm({ initial, submitLabel, busy, error, onSubmit }: GroupFormProps) {
+export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }: GroupFormProps) {
   const { i18n } = useI18n();
   const [form, setForm] = useState({
     name: initial.name,
-    budget: String(initial.budget),
+    budget: grouped(String(initial.budget)),
     drawAt: localInput(new Date(initial.drawAt)),
     exchangeAt: localInput(new Date(initial.exchangeAt)),
     revealOnExchange: initial.revealOnExchange,
@@ -50,10 +53,26 @@ export function GroupForm({ initial, submitLabel, busy, error, onSubmit }: Group
   return (
     <form className="pad stack-v" style={{ marginTop: 24 }} onSubmit={submit}>
       <Field label={i18n.t("create.name")} placeholder={i18n.t("create.namePlaceholder")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={80} />
-      <Field label={i18n.t("create.budget")} inputMode="numeric" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} required />
-      <Field label={i18n.t("create.drawAt")} type="datetime-local" min={localInput(new Date())} value={form.drawAt} onChange={(e) => setForm({ ...form, drawAt: e.target.value })} required />
+      <Field
+        label={i18n.t("create.budget")}
+        inputMode="numeric"
+        value={form.budget}
+        onChange={(e) => setForm({ ...form, budget: grouped(e.target.value.replace(/\D/g, "").slice(0, 8)) })}
+        trailing={<span className="field__suffix">₸</span>}
+        required
+      />
+      <Field
+        label={i18n.t("create.drawAt")}
+        hint={i18n.t("create.drawHint")}
+        type="datetime-local"
+        min={localInput(new Date())}
+        value={form.drawAt}
+        onChange={(e) => setForm({ ...form, drawAt: e.target.value })}
+        required
+      />
       <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required />
-      <Switch label={i18n.t("create.reveal")} checked={form.revealOnExchange} onChange={(revealOnExchange) => setForm({ ...form, revealOnExchange })} />
+      <Switch label={i18n.t("create.reveal")} hint={i18n.t("create.revealHint")} checked={form.revealOnExchange} onChange={(revealOnExchange) => setForm({ ...form, revealOnExchange })} />
+      {note && <p className="muted form-note">{note}</p>}
       {Boolean(error) && <Notice>{errorText(i18n, error)}</Notice>}
       <Button type="submit" busy={busy} disabled={!form.name.trim()}>
         {submitLabel}

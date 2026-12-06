@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useCreateGroup } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
-import { IconLink } from "../ui/controls";
 import { Screen } from "../ui/Screen";
 import { defaultGroupInput, GroupForm } from "./GroupForm";
+import { TopBar } from "../ui/TopBar";
 
 export function CreateGroupScreen() {
   const { i18n } = useI18n();
@@ -12,14 +12,11 @@ export function CreateGroupScreen() {
 
   return (
     <Screen theme="cloud">
-      <div className="pad topbar">
-        <IconLink icon="back" label={i18n.t("common.back")} to="/" />
-        <span className="topbar__title">{i18n.t("create.title")}</span>
-        <span style={{ width: 44 }} />
-      </div>
+      <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={i18n.t("create.title")} end={null} />
       <GroupForm
         initial={defaultGroupInput()}
         submitLabel={i18n.t("create.submit")}
+        note={i18n.t("create.youPlay")}
         busy={create.isPending}
         error={create.error}
         onSubmit={(input) => create.mutate(input, { onSuccess: (group) => navigate(`/g/${group.id}`, { replace: true }) })}

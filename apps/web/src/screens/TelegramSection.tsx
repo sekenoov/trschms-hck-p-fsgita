@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { keys, useMe, useTelegramLink, useUnlinkTelegram } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../lib/errors";
-import { Button, Notice } from "../ui/controls";
+import { Notice } from "../ui/controls";
 import { Icon } from "../ui/Icon";
 
 const WAIT_MS = 3000;

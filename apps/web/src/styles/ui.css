@@ -1007,3 +1007,63 @@
   font-size: 13px;
   color: var(--text-2);
 }
+
+.topnav {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  position: relative;
+  z-index: 2;
+}
+
+.topnav__side {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.topnav__side--end {
+  justify-content: flex-end;
+}
+
+.topnav__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-left: -8px;
+  padding-right: 6px;
+  color: var(--link);
+  font-size: 16px;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.topnav__back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topnav__title {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field__suffix {
+  padding: 0 10px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.form-note {
+  font-size: 14px;
+  line-height: 19px;
+}

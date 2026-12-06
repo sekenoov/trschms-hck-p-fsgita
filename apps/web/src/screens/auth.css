@@ -4,9 +4,8 @@
 }
 
 .auth__hat {
-  width: 62%;
+  width: 52%;
   margin: 4px auto 0;
-  transform: rotate(-6deg);
   filter: drop-shadow(0 24px 20px rgba(0, 0, 0, 0.35));
 }
 

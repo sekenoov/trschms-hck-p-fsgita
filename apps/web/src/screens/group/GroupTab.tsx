@@ -69,6 +69,7 @@ function Exclusions() {
   const add = useAddExclusion(view.id);
   const remove = useRemoveExclusion(view.id);
   const [pair, setPair] = useState({ a: "", b: "" });
+  const [expanded, setExpanded] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -90,20 +91,29 @@ function Exclusions() {
 
   return (
     <section className="pad grp__section">
-      <h2 className="grp__h">{i18n.t("group.exclusions")}</h2>
-      <p className="muted grp__hint">{i18n.t("group.exclusionsHint")}</p>
-      {data.map((x) => (
-        <div key={x.id} className="line">
-          <span className="line__main line__title">{i18n.t("group.pair", { a: view.name(x.a), b: view.name(x.b) })}</span>
-          <IconButton icon="close" label={i18n.t("common.delete")} onClick={() => remove.mutate(x.id)} disabled={remove.isPending} />
-        </div>
-      ))}
-      <form className="grp__pair" onSubmit={submit}>
-        {select("a", i18n.t("group.pickA"))}
-        {select("b", i18n.t("group.pickB"))}
-        <IconButton icon="plus" type="submit" label={i18n.t("group.addExclusion")} disabled={!pair.a || !pair.b || add.isPending} />
-      </form>
-      {add.error && <Notice>{errorText(i18n, add.error)}</Notice>}
+      <button type="button" className="grp__fold" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <span className="line__main">
+          <span className="grp__h">{i18n.t("group.exclusions")}</span>
+          <span className="muted grp__hint block">{data.length > 0 ? i18n.t("group.exclusionsCount", { count: data.length }) : i18n.t("group.exclusionsHint")}</span>
+        </span>
+        <Icon name="chevronDown" className="grp__fold-icon" />
+      </button>
+      {expanded && (
+        <>
+          {data.map((x) => (
+            <div key={x.id} className="line">
+              <span className="line__main line__title">{i18n.t("group.pair", { a: view.name(x.a), b: view.name(x.b) })}</span>
+              <IconButton icon="close" label={i18n.t("common.delete")} onClick={() => remove.mutate(x.id)} disabled={remove.isPending} />
+            </div>
+          ))}
+          <form className="grp__pair" onSubmit={submit}>
+            {select("a", i18n.t("group.pickA"))}
+            {select("b", i18n.t("group.pickB"))}
+            <IconButton icon="plus" type="submit" label={i18n.t("group.addExclusion")} disabled={!pair.a || !pair.b || add.isPending} />
+          </form>
+          {add.error && <Notice>{errorText(i18n, add.error)}</Notice>}
+        </>
+      )}
     </section>
   );
 }
@@ -113,6 +123,7 @@ function Facts() {
   const view = useGroupView();
   return (
     <section className="pad grp__section">
+      <h2 className="grp__h">{i18n.t("group.settings")}</h2>
       <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
       <FactLine label={i18n.t("group.drawAt")} value={i18n.moment(view.details.drawAt)} />
       <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />

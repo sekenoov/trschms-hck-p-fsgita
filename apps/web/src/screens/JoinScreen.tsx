@@ -3,8 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useInvite, useJoin } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../lib/errors";
-import { Button, Field, IconLink, Notice } from "../ui/controls";
+import { Button, Field, Notice } from "../ui/controls";
 import { Screen } from "../ui/Screen";
+import { TopBar } from "../ui/TopBar";
 
 export function JoinScreen() {
   const { i18n } = useI18n();
@@ -21,11 +22,7 @@ export function JoinScreen() {
 
   return (
     <Screen theme="spruce" snow={0.6}>
-      <div className="pad topbar">
-        <IconLink icon="back" label={i18n.t("common.back")} to="/" />
-        <span className="topbar__title">{i18n.t("join.title")}</span>
-        <span style={{ width: 44 }} />
-      </div>
+      <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={i18n.t("join.title")} end={null} />
       <form className="pad stack-v" style={{ marginTop: 32 }} onSubmit={submit}>
         <Field
           label={i18n.t("join.code")}

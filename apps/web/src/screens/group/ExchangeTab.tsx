@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { usePairs, useRecipient, useRunDraw } from "../../api/group-hooks";
 import { ApiError } from "../../api/client";
 import { useI18n } from "../../i18n/I18nProvider";
+import type { MessageKey } from "../../i18n/messages/ru";
 import type { Translator } from "../../i18n/translator";
 import { errorText } from "../../lib/errors";
 import { AvatarStack } from "../../ui/Avatar";
@@ -19,46 +20,35 @@ import { Stage, StageSlider } from "./stage";
 import "./group.css";
 
 interface LayoutProps {
-  kicker: string;
   title: string;
-  countdown?: { to: string; label: string };
-  when: string;
+  moment: { at: string; label: MessageKey; live: boolean };
   stage?: ReactNode;
   children: ReactNode;
 }
 
-function ExchangeLayout({ kicker, title, countdown, when, stage, children }: LayoutProps) {
+function ExchangeLayout({ title, moment, stage, children }: LayoutProps) {
   const { i18n } = useI18n();
   const view = useGroupView();
   return (
     <TabScreen theme="spruce" snow={1}>
       <Stage>
         <GroupHeader />
-        <div className="pad xch__title">
-          <p className="kicker">{kicker}</p>
-          <h1 className="title-xl">{title}</h1>
-        </div>
+        <h1 className="pad title-xl xch__title">{title}</h1>
         <div className="xch__stage">{stage ?? <img className="xch__hat" src="/img/hat.png" alt={i18n.t("exchange.hat")} />}</div>
         <div className="pad xch__count">
-          {countdown && (
-            <>
-              <p className="kicker">{countdown.label}</p>
-              <Countdown to={countdown.to} />
-            </>
-          )}
           <p className="xch__when">
             <Icon name="calendar" size={18} />
-            <span>{i18n.fullMoment(when)}</span>
+            <span>{i18n.t(moment.label, { date: i18n.moment(moment.at) })}</span>
           </p>
+          {moment.live && <Countdown to={moment.at} />}
         </div>
-        <div className="pad xch__meta">
-          <span className="xch__people">
-            <AvatarStack people={view.members} max={3} />
-            <span>{i18n.t("exchange.people", { count: view.members.length })}</span>
-          </span>
-          <span className="xch__budget">
-            <Icon name="tag" size={18} />
-            <span>{i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}</span>
+        <div className="pad xch__group">
+          <AvatarStack people={view.members} max={3} />
+          <span className="xch__group-text">
+            <b>{view.details.name}</b>
+            <span>
+              {i18n.t("groups.members", { count: view.members.length })}, {i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}
+            </span>
           </span>
         </div>
         <div className="pad stack-v xch__actions">{children}</div>
@@ -80,7 +70,7 @@ function drawErrorText(i18n: Translator, view: GroupView, error: unknown): strin
 
 const passed = (iso: string) => Date.now() >= new Date(iso).getTime();
 
-function MemberWaiting({ late }: { late: boolean }) {
+function MemberWaiting() {
   const { i18n } = useI18n();
   const view = useGroupView();
   if (!view.myWishlistReady) {
@@ -94,7 +84,7 @@ function MemberWaiting({ late }: { late: boolean }) {
   return (
     <p className="xch__note">
       <Icon name="check" size={20} />
-      <span>{i18n.t(late ? "exchange.waitOwner" : "exchange.wishlistReady")}</span>
+      <span>{i18n.t("exchange.wishlistReady")}</span>
     </p>
   );
 }
@@ -110,10 +100,8 @@ function OpenExchange() {
 
   return (
     <ExchangeLayout
-      kicker={late ? i18n.t("exchange.late.kicker") : i18n.t("exchange.open.kicker", { date: i18n.moment(view.details.drawAt) })}
-      title={i18n.t(late ? "exchange.late.title" : "exchange.open.title")}
-      countdown={late ? undefined : { to: view.details.drawAt, label: i18n.t("exchange.toDraw") }}
-      when={view.details.drawAt}
+      title={i18n.t(late ? (view.isOwner ? "exchange.title.late" : "exchange.title.waitOwner") : "exchange.title.open")}
+      moment={{ at: view.details.drawAt, label: late ? "exchange.drawWas" : "exchange.toDraw", live: !late }}
     >
       {view.isOwner ? (
         <>
@@ -128,7 +116,7 @@ function OpenExchange() {
           <StageSlider label={i18n.t("exchange.runDraw")} knob={<Icon name="slip" size={24} />} momentary disabled={draw.isPending || tooFew} onComplete={() => draw.mutate()} />
         </>
       ) : (
-        <MemberWaiting late={late} />
+        <MemberWaiting />
       )}
       <Toast toast={toast} onClose={hide} />
     </ExchangeLayout>
@@ -188,10 +176,8 @@ function DrawnExchange() {
 
   return (
     <ExchangeLayout
-      kicker={i18n.t(exchangeDay ? "exchange.day.kicker" : "exchange.drawn.kicker")}
-      title={i18n.t(pulled ? "exchange.pulled.title" : "exchange.drawn.title")}
-      countdown={exchangeDay ? undefined : { to: view.details.exchangeAt, label: i18n.t("exchange.toExchange") }}
-      when={view.details.exchangeAt}
+      title={i18n.t(exchangeDay ? "exchange.title.day" : pulled ? "exchange.title.prepare" : "exchange.title.pull")}
+      moment={{ at: view.details.exchangeAt, label: exchangeDay ? "exchange.exchangeWas" : "exchange.toExchange", live: !exchangeDay }}
     >
       {!view.myWishlistReady && (
         <Link to={view.path("wishlist")} className="xch__nudge">
@@ -233,9 +219,8 @@ function RevealedExchange() {
 
   return (
     <ExchangeLayout
-      kicker={i18n.t("exchange.revealed.kicker")}
-      title={i18n.t("exchange.revealed.title")}
-      when={view.details.exchangeAt}
+      title={i18n.t("exchange.title.revealed")}
+      moment={{ at: view.details.exchangeAt, label: "exchange.exchangeWas", live: false }}
       stage={santa && <PaperSheet className="xch__sheet" label={i18n.t("exchange.yourSanta")} name={santa.name} />}
     >
       <Link to={view.path("group")} className="btn btn--soft">

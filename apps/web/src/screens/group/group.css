@@ -36,11 +36,8 @@
 }
 
 .xch__title {
-  margin-top: 44px;
-}
-
-.xch__title .title-xl {
-  margin-top: 8px;
+  margin-top: 40px;
+  font-size: 36px;
 }
 
 .xch__stage {
@@ -56,12 +53,12 @@
   position: absolute;
   top: 4px;
   bottom: 4px;
-  left: 60px;
-  right: 28px;
-  width: calc(100% - 88px);
+  left: 40px;
+  right: 40px;
+  width: calc(100% - 80px);
   height: calc(100% - 8px);
   object-fit: contain;
-  transform: rotate(calc(-5deg + var(--p) * 5deg)) translateY(calc(var(--p) * -8px)) scale(calc(1 + var(--p) * 0.05));
+  transform: translateY(calc(var(--p) * -6px)) scale(calc(1 + var(--p) * 0.06));
   filter: drop-shadow(0 24px 20px rgba(0, 0, 0, 0.35)) brightness(calc(1 + var(--p) * 0.12));
 }
 
@@ -99,15 +96,46 @@
 }
 
 .xch__count .countdown {
-  margin-top: 8px;
+  margin-top: 10px;
+}
+
+.xch__group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.xch__group .stack .avatar {
+  box-shadow: 0 0 0 2px #1b3527;
+}
+
+.xch__group-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.xch__group-text b {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xch__group-text span {
+  font-size: 13px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .xch__when {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .xch__when svg {
@@ -301,16 +329,16 @@
 
 .wish__gift {
   position: absolute;
-  right: -26px;
-  top: calc(var(--safe-top) + 26px);
-  width: 196px;
+  right: -20px;
+  top: calc(var(--safe-top) + 72px);
+  width: 150px;
   transform: rotate(10deg);
   filter: drop-shadow(0 18px 16px rgba(40, 30, 10, 0.22));
   pointer-events: none;
 }
 
 .wish__title {
-  margin-top: 40px;
+  margin-top: 28px;
   max-width: 250px;
 }
 
@@ -440,8 +468,8 @@
 .grp__glow {
   position: absolute;
   right: 20px;
-  top: calc(var(--safe-top) + 84px);
-  width: 110px;
+  top: calc(var(--safe-top) + 96px);
+  width: 100px;
   height: 110px;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 214, 120, 0.45), rgba(255, 214, 120, 0));
@@ -467,8 +495,8 @@
 .grp__house {
   position: absolute;
   right: -8px;
-  top: calc(var(--safe-top) + 52px);
-  width: 140px;
+  top: calc(var(--safe-top) + 72px);
+  width: 124px;
   filter: drop-shadow(0 16px 16px rgba(30, 50, 50, 0.22));
   pointer-events: none;
 }
@@ -550,10 +578,35 @@
 }
 
 .grp__h {
-  font-size: 14px;
-  font-weight: 500;
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.grp__fold {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  min-height: 56px;
+}
+
+.grp__fold .grp__h {
+  margin-bottom: 2px;
+}
+
+.grp__fold-icon {
   color: var(--text-2);
-  margin-bottom: 4px;
+  flex: none;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.grp__fold[aria-expanded="true"] .grp__fold-icon {
+  transform: rotate(180deg);
 }
 
 .grp__hint {
@@ -753,10 +806,12 @@
 .thread__back {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   color: var(--gold);
   min-width: 64px;
   height: 44px;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .thread__back em {
@@ -795,7 +850,7 @@
 }
 
 .thread .avatar {
-  margin-left: 24px;
+  margin-left: 8px;
 }
 
 .pinned {

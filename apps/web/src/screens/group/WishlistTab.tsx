@@ -7,7 +7,7 @@ import { parseUrl, storeOf } from "../../lib/stores";
 import { Button, Field, Notice } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import { useGroupView } from "./group-view";
-import { ItemLine, TabScreen } from "./parts";
+import { GroupHeader, ItemLine, TabScreen } from "./parts";
 import "./group.css";
 
 interface Draft {
@@ -184,6 +184,7 @@ export function WishlistTab() {
 
   return (
     <TabScreen theme="cloud" className="wish">
+      <GroupHeader />
       <img className="wish__gift" src="/img/gift.png" alt="" />
       <h1 className="pad title-xl wish__title">{i18n.t("wishlist.title")}</h1>
       <p className="pad muted wish__sub">{i18n.t("wishlist.sub")}</p>
