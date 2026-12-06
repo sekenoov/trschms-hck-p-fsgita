@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 import { keys, type GroupInput } from "./hooks";
-import type { ChatMessage, GroupDetails, ChatOverview, ChatWith, Exclusion, Pair, Progress, Recipient, SantaView, Wishlist, WishlistItem } from "./types";
+import type { ChatMessage, ChatOverview, ChatWith, Exclusion, GroupDetails, Pair, ProductPreview, Progress, Recipient, RevealMode, SantaView, Wishlist, WishlistItem } from "./types";
 
 const POLL = 4000;
 
@@ -20,7 +20,22 @@ export function useWishlist(id: string) {
   return useQuery({ queryKey: groupKeys.wishlist(id), queryFn: () => api.get<Wishlist>(`/groups/${id}/wishlist`) });
 }
 
-export type ItemInput = Pick<WishlistItem, "title" | "note" | "url" | "store" | "price">;
+export type ItemInput = Pick<WishlistItem, "title" | "note" | "url" | "store" | "price" | "imageUrl">;
+
+export function useProductPreview() {
+  return useMutation({ mutationFn: async (url: string) => (await api.post<{ product: ProductPreview }>("/wishlist/preview", { url })).product });
+}
+
+export function useSetReveal(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (reveal: RevealMode) => api.put(`/groups/${id}/reveal`, { reveal }),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: keys.group(id), exact: true });
+      client.invalidateQueries({ queryKey: keys.groups });
+    },
+  });
+}
 
 function useWishlistMutation<V>(id: string, run: (values: V) => Promise<unknown>) {
   const client = useQueryClient();

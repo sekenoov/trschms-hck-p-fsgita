@@ -51,8 +51,8 @@ export class GroupView {
   }
 
   get revealed(): boolean {
-    const { status, revealOnExchange, exchangeAt } = this.details;
-    return status === "revealed" || (status === "drawn" && revealOnExchange && this.now >= new Date(exchangeAt).getTime());
+    const { status, reveal, exchangeAt } = this.details;
+    return status === "revealed" || (status === "drawn" && reveal === "exchange" && this.now >= new Date(exchangeAt).getTime());
   }
 
   get members(): Member[] {

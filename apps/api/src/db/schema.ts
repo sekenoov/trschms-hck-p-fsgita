@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
-  boolean,
   index,
   integer,
   pgEnum,
@@ -19,6 +18,7 @@ const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull(
 export const groupStatus = pgEnum("group_status", ["open", "drawn", "revealed"]);
 export const chatSide = pgEnum("chat_side", ["giver", "receiver"]);
 export const locale = pgEnum("locale", ["ru", "kk", "en"]);
+export const revealMode = pgEnum("reveal_mode", ["exchange", "manual", "never"]);
 
 export const users = pgTable("users", {
   id: id(),
@@ -48,7 +48,7 @@ export const groups = pgTable("groups", {
   inviteCode: text("invite_code").notNull().unique(),
   ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   status: groupStatus("status").notNull().default("open"),
-  revealOnExchange: boolean("reveal_on_exchange").notNull().default(true),
+  reveal: revealMode("reveal").notNull().default("exchange"),
   exchangeRemindedAt: timestamp("exchange_reminded_at", { withTimezone: true }),
   createdAt: createdAt(),
 });

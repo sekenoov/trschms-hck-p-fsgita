@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { groups } from "../src/db/schema.js";
+import { ExchangeService } from "../src/exchange/exchange-service.js";
 import { ApiClient } from "./support/client.js";
 import { createTestApp, createTestDatabase, type TestApp } from "./support/test-app.js";
 
@@ -205,6 +208,29 @@ describe("exchange", () => {
     const revealed = await giver.call("GET", `/groups/${group.id}/pairs`);
     expect(revealed.body.pairs).toHaveLength(5);
     expect(revealed.body.pairs.find((p: { thanks: string | null }) => p.thanks === "Спасибо, Санта")).toBeTruthy();
+  });
+
+  it("lets the organizer decide whether pairs are ever revealed", async () => {
+    const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota"]);
+    expect(group.reveal).toBe("exchange");
+    const member = members[1]!;
+    expect((await member.call("PUT", `/groups/${group.id}/reveal`, { reveal: "never" })).status).toBe(403);
+    expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "sometimes" })).status).toBe(400);
+    expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "never" })).body.group.reveal).toBe("never");
+    await owner.call("POST", `/groups/${group.id}/draw`);
+
+    const refused = await owner.call("POST", `/groups/${group.id}/reveal`);
+    expect(refused).toMatchObject({ status: 403, body: { error: "REVEAL_OFF" } });
+    expect((await member.call("GET", `/groups/${group.id}/pairs`)).status).toBe(403);
+    const [row] = await t.db.select().from(groups).where(eq(groups.id, group.id));
+    expect(ExchangeService.isRevealed(row!, new Date(Date.now() + 30 * day))).toBe(false);
+    expect(ExchangeService.isRevealed({ ...row!, reveal: "exchange" }, new Date(Date.now() + 30 * day))).toBe(true);
+    expect(ExchangeService.isRevealed({ ...row!, reveal: "manual" }, new Date(Date.now() + 30 * day))).toBe(false);
+
+    expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "manual" })).status).toBe(200);
+    expect((await owner.call("POST", `/groups/${group.id}/reveal`)).status).toBe(200);
+    expect((await member.call("GET", `/groups/${group.id}/pairs`)).body.pairs).toHaveLength(3);
+    expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "never" })).status).toBe(409);
   });
 
   it("keeps the circle closed when someone deletes their account after the draw", async () => {

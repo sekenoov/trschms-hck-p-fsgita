@@ -179,9 +179,11 @@ export function ChatThread() {
   const title = chatWith === "santa" ? i18n.t("chat.santa") : (receiver?.name ?? "");
   const service =
     chatWith === "santa"
-      ? view.details.revealOnExchange
+      ? view.details.reveal === "exchange"
         ? i18n.t("chat.serviceSanta", { date: i18n.day(view.details.exchangeAt) })
-        : i18n.t("chat.serviceSantaManual")
+        : view.details.reveal === "manual"
+          ? i18n.t("chat.serviceSantaManual")
+          : i18n.t("chat.serviceSantaNever")
       : i18n.t("chat.serviceRecipient");
 
   return (

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useAddItem, usePreferences, useRemoveItem, useUpdateItem, useWishlist, type ItemInput } from "../../api/group-hooks";
-import type { WishlistItem } from "../../api/types";
+import { useAddItem, usePreferences, useProductPreview, useRemoveItem, useUpdateItem, useWishlist, type ItemInput } from "../../api/group-hooks";
+import type { ProductPreview, WishlistItem } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { MessageKey } from "../../i18n/messages/ru";
 import { errorText } from "../../lib/errors";
-import { parseUrl, storeOf } from "../../lib/stores";
+import { parseUrl, STORE_NAMES, storeOf } from "../../lib/stores";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { Button, Field, Notice } from "../../ui/controls";
 import { Drift } from "../../ui/Drift";
@@ -20,24 +20,57 @@ interface Draft {
   url: string;
   price: string;
   note: string;
+  imageUrl: string;
 }
 
 type Hint = "sizes" | "dontGive";
 
 type Sheet = { kind: "gift"; draft: Draft } | { kind: "letter" } | { kind: "hint"; field: Hint } | null;
 
-const emptyDraft: Draft = { title: "", url: "", price: "", note: "" };
+const emptyDraft: Draft = { title: "", url: "", price: "", note: "", imageUrl: "" };
 
 const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 function toDraft(item: WishlistItem): Draft {
-  return { id: item.id, title: item.title, url: item.url ?? "", price: item.price ? grouped(String(item.price)) : "", note: item.note ?? "" };
+  return { id: item.id, title: item.title, url: item.url ?? "", price: item.price ? grouped(String(item.price)) : "", note: item.note ?? "", imageUrl: item.imageUrl ?? "" };
 }
 
 function toInput(draft: Draft): ItemInput {
   const url = parseUrl(draft.url)?.toString() ?? null;
   const price = Number(draft.price.replace(/\D/g, ""));
-  return { title: draft.title.trim(), url, store: storeOf(url), price: price > 0 ? price : null, note: draft.note.trim() || null };
+  return { title: draft.title.trim(), url, store: storeOf(url), price: price > 0 ? price : null, note: draft.note.trim() || null, imageUrl: url && draft.imageUrl ? draft.imageUrl : null };
+}
+
+type Lookup = { state: "idle" | "loading" } | { state: "found" | "missed"; store: string };
+
+function useProductLookup(url: string, onFound: (product: ProductPreview) => void): Lookup {
+  const preview = useProductPreview();
+  const [lookup, setLookup] = useState<Lookup>({ state: "idle" });
+  const checked = useRef(url);
+
+  useEffect(() => {
+    const parsed = parseUrl(url);
+    const store = storeOf(url);
+    if (url === checked.current) return;
+    if (!parsed || !store) {
+      setLookup({ state: "idle" });
+      return;
+    }
+    const timer = setTimeout(() => {
+      checked.current = url;
+      setLookup({ state: "loading" });
+      preview.mutate(parsed.toString(), {
+        onSuccess: (product) => {
+          if (product.found) onFound(product);
+          setLookup({ state: product.found ? "found" : "missed", store: STORE_NAMES[store] });
+        },
+        onError: () => setLookup({ state: "missed", store: STORE_NAMES[store] }),
+      });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [url]);
+
+  return lookup;
 }
 
 interface FormProps {
@@ -55,6 +88,22 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
   const error = add.error ?? update.error ?? remove.error;
 
   const set = (key: keyof Draft) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value });
+  const lookup = useProductLookup(form.url, (product) =>
+    setForm((current) => ({
+      ...current,
+      title: current.title.trim() ? current.title : (product.title ?? ""),
+      price: current.price || !product.price ? current.price : grouped(String(product.price)),
+      imageUrl: product.imageUrl ?? current.imageUrl,
+    })),
+  );
+  const urlHint =
+    lookup.state === "loading"
+      ? i18n.t("wishlist.fetching")
+      : lookup.state === "found"
+        ? i18n.t("wishlist.fetched", { store: lookup.store })
+        : lookup.state === "missed"
+          ? i18n.t("wishlist.notFetched", { store: lookup.store })
+          : i18n.t("wishlist.urlHint");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -65,8 +114,22 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
 
   return (
     <form className="stack-v" onSubmit={submit}>
+      <Field
+        label={i18n.t("wishlist.urlFirst")}
+        hint={urlHint}
+        type="url"
+        inputMode="url"
+        placeholder="https://kaspi.kz/shop/p/…"
+        value={form.url}
+        onChange={set("url")}
+        trailing={lookup.state === "loading" ? <span className="field__spinner" aria-hidden="true" /> : undefined}
+      />
+      {form.imageUrl && parseUrl(form.url) && (
+        <div className="gift-photo">
+          <img src={form.imageUrl} alt="" referrerPolicy="no-referrer" />
+        </div>
+      )}
       <Field label={i18n.t("wishlist.itemTitle")} placeholder={i18n.t("wishlist.itemTitleHint")} value={form.title} onChange={set("title")} maxLength={200} required />
-      <Field label={i18n.t("wishlist.url")} hint={i18n.t("wishlist.urlHint")} type="url" inputMode="url" placeholder="https://kaspi.kz/shop/p/…" value={form.url} onChange={set("url")} />
       <Field
         label={i18n.t("wishlist.price")}
         inputMode="numeric"

@@ -52,8 +52,14 @@ export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void
   const store = storeOf(item.url);
   const body = (
     <>
-      <span className={`gift__tile gift__tile--${store ?? "none"}`} aria-hidden="true">
-        {store ? <img src={`/img/stores/${store}.png`} alt="" /> : <Icon name="gift" size={24} />}
+      <span className={`gift__tile gift__tile--${item.imageUrl ? "photo" : (store ?? "none")}`} aria-hidden="true">
+        {item.imageUrl ? (
+          <img className="gift__photo" src={item.imageUrl} alt="" referrerPolicy="no-referrer" loading="lazy" />
+        ) : store ? (
+          <img src={`/img/stores/${store}.png`} alt="" />
+        ) : (
+          <Icon name="gift" size={24} />
+        )}
       </span>
       <span className="gift__main">
         <span className="gift__title">{item.title}</span>

@@ -12,6 +12,17 @@ export interface User {
   hasTelegram: boolean;
 }
 
+export type RevealMode = "exchange" | "manual" | "never";
+
+export interface ProductPreview {
+  url: string;
+  store: "kaspi" | "wildberries" | "ozon";
+  found: boolean;
+  title: string | null;
+  imageUrl: string | null;
+  price: number | null;
+}
+
 export interface GroupSummary {
   id: string;
   name: string;
@@ -19,7 +30,7 @@ export interface GroupSummary {
   drawAt: string;
   exchangeAt: string;
   status: GroupStatus;
-  revealOnExchange: boolean;
+  reveal: RevealMode;
   isOwner: boolean;
   inviteCode?: string;
   members?: number;

@@ -10,8 +10,12 @@ export interface GroupInput {
   budget: number;
   drawAt: Date;
   exchangeAt: Date;
-  revealOnExchange: boolean;
+  reveal: RevealMode;
 }
+
+export const REVEAL_MODES = ["exchange", "manual", "never"] as const;
+
+export type RevealMode = (typeof REVEAL_MODES)[number];
 
 export interface MemberView {
   id: string;
@@ -47,6 +51,13 @@ export class GroupService {
     GroupService.checkDates(input.drawAt ?? group.drawAt, input.exchangeAt ?? group.exchangeAt);
     if (input.drawAt && input.drawAt.getTime() !== group.drawAt.getTime()) GroupService.checkFuture(input.drawAt);
     const [updated] = await this.db.update(groups).set(input).where(eq(groups.id, groupId)).returning();
+    return this.view(updated!, userId);
+  }
+
+  async setReveal(groupId: string, userId: string, reveal: RevealMode) {
+    const group = await this.access.owner(groupId, userId);
+    GroupAccess.expectStatus(group, "open", "drawn");
+    const [updated] = await this.db.update(groups).set({ reveal }).where(eq(groups.id, groupId)).returning();
     return this.view(updated!, userId);
   }
 
@@ -153,7 +164,7 @@ export class GroupService {
       drawAt: group.drawAt,
       exchangeAt: group.exchangeAt,
       status: group.status,
-      revealOnExchange: group.revealOnExchange,
+      reveal: group.reveal,
       isOwner: group.ownerId === userId,
       inviteCode: group.ownerId === userId ? group.inviteCode : undefined,
     };

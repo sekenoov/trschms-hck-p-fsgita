@@ -23,9 +23,15 @@ const preferences = z.object({
 
 const bought = z.object({ bought: z.boolean() });
 const received = z.object({ received: z.boolean(), thanks: z.string().trim().max(500).nullish() });
+const productLink = z.object({ url: z.string().trim().min(1).max(1000) });
 const message = z.object({ body: z.string().max(2000) });
 
 export function exchangeRoutes(app: FastifyInstance, c: Container): void {
+  app.post("/wishlist/preview", async (request) => {
+    await c.auth.userId(request);
+    return { product: await c.products.read(productLink.parse(request.body).url) };
+  });
+
   app.get("/groups/:id/wishlist", async (request) => {
     const userId = await c.auth.userId(request);
     return c.wishlist.list(params.parse(request.params).id, userId);

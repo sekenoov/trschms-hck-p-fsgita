@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, useRemind, useRemoveExclusion, useRemoveMember } from "../../api/group-hooks";
-import type { Member, Pair } from "../../api/types";
+import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, useRemind, useRemoveExclusion, useRemoveMember, useSetReveal } from "../../api/group-hooks";
+import type { Member, Pair, RevealMode } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../lib/errors";
 import { Avatar, AvatarStack } from "../../ui/Avatar";
@@ -11,6 +11,7 @@ import { DragSlider } from "../../ui/DragSlider";
 import { Icon } from "../../ui/Icon";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { Toast, useToast } from "../../ui/Toast";
+import { REVEAL_FACTS, RevealChoice } from "../RevealChoice";
 import { useGroupView } from "./group-view";
 import { InvitePanel } from "./invite";
 import { FactLine, GroupHeader, ProgressBar, TabScreen } from "./parts";
@@ -144,6 +145,7 @@ function Facts() {
         <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
         <FactLine label={i18n.t("group.drawAt")} value={view.open ? i18n.moment(view.details.drawAt) : i18n.t("group.drawDone")} />
         <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
+        {!view.revealed && <FactLine label={i18n.t("group.pairs")} value={i18n.t(REVEAL_FACTS[view.details.reveal])} />}
       </div>
       {view.isOwner && view.open && (
         <Link to={view.path("edit")} className="btn btn--soft grp__edit">
@@ -221,31 +223,52 @@ function OwnerProgress() {
   );
 }
 
-function OpenPairs() {
+function PairsSetting({ onToast }: { onToast: ReturnType<typeof useToast>["show"] }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const open = useOpenPairs(view.id);
-  const [confirming, setConfirming] = useState(false);
-  const { revealOnExchange, exchangeAt } = view.details;
+  const setReveal = useSetReveal(view.id);
+  const [step, setStep] = useState<"closed" | "choose" | "confirm">("closed");
+  const { reveal, exchangeAt } = view.details;
+  const meta = reveal === "exchange" ? i18n.t("group.openPairsAuto", { date: i18n.moment(exchangeAt) }) : reveal === "manual" ? i18n.t("group.openPairsManual") : i18n.t("reveal.neverHint");
+  const close = () => setStep("closed");
+  const choose = (mode: RevealMode) => {
+    if (mode !== reveal) setReveal.mutate(mode, { onSuccess: () => onToast({ title: i18n.t("reveal.saved") }) });
+  };
   return (
     <>
       <div className="line">
         <span className="line__main">
-          <span className="line__title">{i18n.t("group.openPairs")}</span>
-          <span className="line__meta block">{revealOnExchange ? i18n.t("group.openPairsAuto", { date: i18n.moment(exchangeAt) }) : i18n.t("group.openPairsManual")}</span>
+          <span className="line__title">{i18n.t("group.pairs")}</span>
+          <span className="line__meta block">{meta}</span>
         </span>
-        <button type="button" className="chip-btn" onClick={() => setConfirming(true)}>
-          {i18n.t("group.openNow")}
+        <button type="button" className="chip-btn" onClick={() => setStep("choose")}>
+          {i18n.t("reveal.settings")}
         </button>
       </div>
-      <BottomSheet open={confirming} title={i18n.t("group.openPairs")} onClose={() => setConfirming(false)}>
-        <p className="muted">{i18n.t("group.openConfirm")}</p>
-        <Button onClick={() => open.mutate(undefined, { onSuccess: () => setConfirming(false) })} busy={open.isPending}>
-          {i18n.t("group.openPairs")}
-        </Button>
-        <Button variant="soft" onClick={() => setConfirming(false)}>
-          {i18n.t("common.cancel")}
-        </Button>
+      <BottomSheet open={step !== "closed"} title={i18n.t("group.pairs")} onClose={close}>
+        {step === "choose" ? (
+          <>
+            <RevealChoice value={reveal} onChange={choose} disabled={setReveal.isPending} />
+            {setReveal.error && <Notice>{errorText(i18n, setReveal.error)}</Notice>}
+            {reveal !== "never" && (
+              <Button variant="soft" onClick={() => setStep("confirm")}>
+                {i18n.t("reveal.openNow")}
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="muted">{i18n.t("group.openConfirm")}</p>
+            {open.error && <Notice>{errorText(i18n, open.error)}</Notice>}
+            <Button onClick={() => open.mutate(undefined, { onSuccess: close })} busy={open.isPending}>
+              {i18n.t("group.openPairs")}
+            </Button>
+            <Button variant="soft" onClick={() => setStep("choose")}>
+              {i18n.t("common.cancel")}
+            </Button>
+          </>
+        )}
       </BottomSheet>
     </>
   );
@@ -316,7 +339,7 @@ function DrawnGroup() {
       {view.isOwner && !view.revealed && (
         <section className="pad grp__section">
           <div className="ios-list">
-            <OpenPairs />
+            <PairsSetting onToast={show} />
           </div>
         </section>
       )}

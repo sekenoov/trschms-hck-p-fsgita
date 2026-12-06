@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
-import type { GroupDetails, GroupSummary, InvitePreview, User } from "./types";
+import type { GroupDetails, GroupSummary, InvitePreview, RevealMode, User } from "./types";
 
 export const keys = {
   me: ["me"] as const,
@@ -98,7 +98,7 @@ export interface GroupInput {
   budget: number;
   drawAt: string;
   exchangeAt: string;
-  revealOnExchange: boolean;
+  reveal: RevealMode;
 }
 
 export function useCreateGroup() {

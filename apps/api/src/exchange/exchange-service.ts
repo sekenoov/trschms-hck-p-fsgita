@@ -114,12 +114,13 @@ export class ExchangeService {
   async openPairs(groupId: string, userId: string) {
     const group = await this.access.owner(groupId, userId);
     GroupAccess.expectStatus(group, "drawn");
+    if (group.reveal === "never") throw AppError.forbidden("REVEAL_OFF");
     await this.db.update(groups).set({ status: "revealed" }).where(eq(groups.id, group.id));
     return { status: "revealed" as const };
   }
 
   static isRevealed(group: Group, now = new Date()): boolean {
-    return group.status === "revealed" || (group.status === "drawn" && group.revealOnExchange && now >= group.exchangeAt);
+    return group.status === "revealed" || (group.status === "drawn" && group.reveal === "exchange" && now >= group.exchangeAt);
   }
 
   private async drawnGroup(groupId: string, userId: string): Promise<Group> {

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { REVEAL_MODES } from "../groups/group-service.js";
 import type { Container } from "../container.js";
 
 const groupInput = z.object({
@@ -7,10 +8,11 @@ const groupInput = z.object({
   budget: z.number().int().min(0).max(10_000_000),
   drawAt: z.coerce.date(),
   exchangeAt: z.coerce.date(),
-  revealOnExchange: z.boolean().default(true),
+  reveal: z.enum(REVEAL_MODES).default("exchange"),
 });
 
 const params = z.object({ id: z.string().uuid() });
+const revealInput = z.object({ reveal: z.enum(REVEAL_MODES) });
 const memberParams = params.extend({ userId: z.string().uuid() });
 const exclusionParams = params.extend({ exclusionId: z.string().uuid() });
 const code = z.object({ code: z.string().trim().min(4).max(12) });
@@ -33,6 +35,12 @@ export function groupRoutes(app: FastifyInstance, c: Container): void {
     const userId = await c.auth.userId(request);
     const { id } = params.parse(request.params);
     return { group: await c.groups.update(id, userId, groupInput.partial().parse(request.body)) };
+  });
+
+  app.put("/groups/:id/reveal", async (request) => {
+    const userId = await c.auth.userId(request);
+    const { reveal } = revealInput.parse(request.body);
+    return { group: await c.groups.setReveal(params.parse(request.params).id, userId, reveal) };
   });
 
   app.get("/invites/:code", async (request) => ({ group: await c.groups.preview(code.parse(request.params).code) }));

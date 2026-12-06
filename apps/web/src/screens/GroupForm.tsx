@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import type { GroupInput } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { errorText } from "../lib/errors";
-import { Button, Field, Notice, Switch } from "../ui/controls";
+import { Button, Field, Notice } from "../ui/controls";
+import { RevealChoice } from "./RevealChoice";
 
 function localInput(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -17,7 +18,7 @@ export function defaultGroupInput(): GroupInput {
   draw.setHours(18, 0, 0, 0);
   const exchange = new Date(draw.getFullYear(), 11, 25, 19, 0);
   if (exchange <= draw) exchange.setDate(draw.getDate() + 7);
-  return { name: "", budget: 15000, drawAt: draw.toISOString(), exchangeAt: exchange.toISOString(), revealOnExchange: true };
+  return { name: "", budget: 15000, drawAt: draw.toISOString(), exchangeAt: exchange.toISOString(), reveal: "exchange" };
 }
 
 interface GroupFormProps {
@@ -36,7 +37,7 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
     budget: grouped(String(initial.budget)),
     drawAt: localInput(new Date(initial.drawAt)),
     exchangeAt: localInput(new Date(initial.exchangeAt)),
-    revealOnExchange: initial.revealOnExchange,
+    reveal: initial.reveal,
   });
 
   const shown = (value: string) => {
@@ -51,7 +52,7 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
       budget: Number(form.budget.replace(/\D/g, "")) || 0,
       drawAt: new Date(form.drawAt).toISOString(),
       exchangeAt: new Date(form.exchangeAt).toISOString(),
-      revealOnExchange: form.revealOnExchange,
+      reveal: form.reveal,
     });
   };
 
@@ -77,7 +78,10 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
         required
       />
       <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} display={form.exchangeAt ? shown(form.exchangeAt) : undefined} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required />
-      <Switch label={i18n.t("create.reveal")} hint={i18n.t("create.revealHint")} checked={form.revealOnExchange} onChange={(revealOnExchange) => setForm({ ...form, revealOnExchange })} />
+      <div className="field">
+        <span className="field__label">{i18n.t("group.pairs")}</span>
+        <RevealChoice value={form.reveal} onChange={(reveal) => setForm({ ...form, reveal })} />
+      </div>
       {note && <p className="muted form-note">{note}</p>}
       {Boolean(error) && <Notice>{errorText(i18n, error)}</Notice>}
       <Button type="submit" busy={busy} disabled={!form.name.trim()}>
