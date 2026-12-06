@@ -114,8 +114,8 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
       />
       <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} display={form.exchangeAt ? shown(form.exchangeAt) : undefined} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required suggestions={exchangeSuggestions} onPick={(exchangeAt) => setForm({ ...form, exchangeAt })} />
       <div className="field">
-        <span className="field__label">{i18n.t("group.pairs")}</span>
-        <RevealChoice value={form.reveal} onChange={(reveal) => setForm({ ...form, reveal })} />
+        <span className="field__label">{i18n.t("reveal.title")}</span>
+        <RevealChoice value={form.reveal} exchangeAt={new Date(form.exchangeAt || Date.now()).toISOString()} onChange={(reveal) => setForm({ ...form, reveal })} />
       </div>
       {note && <p className="muted form-note">{note}</p>}
       {Boolean(error) && <Notice>{errorText(i18n, error)}</Notice>}

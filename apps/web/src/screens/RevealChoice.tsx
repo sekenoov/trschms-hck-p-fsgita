@@ -11,18 +11,19 @@ export const REVEAL_FACTS = { exchange: "reveal.factExchange", manual: "reveal.f
 interface RevealChoiceProps {
   value: RevealMode;
   onChange(mode: RevealMode): void;
+  exchangeAt: string;
   disabled?: boolean;
 }
 
-export function RevealChoice({ value, onChange, disabled }: RevealChoiceProps) {
+export function RevealChoice({ value, onChange, exchangeAt, disabled }: RevealChoiceProps) {
   const { i18n } = useI18n();
   return (
-    <div className="ios-list pairs-mode" role="radiogroup" aria-label={i18n.t("group.pairs")}>
+    <div className="ios-list pairs-mode" role="radiogroup" aria-label={i18n.t("reveal.title")}>
       {REVEAL_MODES.map((mode) => (
         <button key={mode} type="button" role="radio" aria-checked={value === mode} className="line pairs-mode__item" disabled={disabled} onClick={() => onChange(mode)}>
           <span className="line__main">
             <span className="line__title block">{i18n.t(TITLES[mode])}</span>
-            <span className="line__meta block">{i18n.t(HINTS[mode])}</span>
+            <span className="line__meta block">{i18n.t(HINTS[mode], { date: i18n.moment(exchangeAt) })}</span>
           </span>
           <span className="pairs-mode__mark" aria-hidden="true">
             {value === mode && <Icon name="check" size={20} />}

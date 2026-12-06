@@ -162,7 +162,7 @@ function Facts() {
         <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
         <FactLine label={i18n.t("group.drawAt")} value={view.open ? i18n.moment(view.details.drawAt) : i18n.t("group.drawDone")} />
         <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
-        {!view.revealed && <FactLine label={i18n.t("group.pairs")} value={i18n.t(REVEAL_FACTS[view.details.reveal])} />}
+        {!view.revealed && <FactLine label={i18n.t("reveal.factLabel")} value={i18n.t(REVEAL_FACTS[view.details.reveal], { date: i18n.moment(view.details.exchangeAt) })} />}
       </div>
       {view.isOwner && view.open && (
         <Link to={view.path("edit")} className="btn btn--soft grp__edit">
@@ -256,17 +256,17 @@ function PairsSetting({ onToast }: { onToast: ReturnType<typeof useToast>["show"
     <>
       <div className="line">
         <span className="line__main">
-          <span className="line__title">{i18n.t("group.pairs")}</span>
+          <span className="line__title">{i18n.t("reveal.title")}</span>
           <span className="line__meta block">{meta}</span>
         </span>
         <button type="button" className="chip-btn" onClick={() => setStep("choose")}>
           {i18n.t("reveal.settings")}
         </button>
       </div>
-      <BottomSheet open={step !== "closed"} title={i18n.t("group.pairs")} onClose={close}>
+      <BottomSheet open={step !== "closed"} title={i18n.t("reveal.title")} onClose={close}>
         {step === "choose" ? (
           <>
-            <RevealChoice value={reveal} onChange={choose} disabled={setReveal.isPending} />
+            <RevealChoice value={reveal} exchangeAt={exchangeAt} onChange={choose} disabled={setReveal.isPending} />
             {setReveal.error && <Notice>{errorText(i18n, setReveal.error)}</Notice>}
             {reveal !== "never" && (
               <Button variant="soft" onClick={() => setStep("confirm")}>
