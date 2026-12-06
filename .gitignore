@@ -8,8 +8,4 @@ build/
 *.log
 coverage/
 .vercel/
-.claude/
-CLAUDE.md
-.mcp.json
-docs/
 *.tsbuildinfo
