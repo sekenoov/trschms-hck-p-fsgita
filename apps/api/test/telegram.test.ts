@@ -8,15 +8,18 @@ import { ExchangeReminders } from "../src/exchange/exchange-reminders.js";
 import { LinkTokens } from "../src/telegram/link-tokens.js";
 import { TelegramApi } from "../src/telegram/telegram-api.js";
 import { TelegramBot } from "../src/telegram/telegram-bot.js";
+import { TelegramInitData } from "../src/telegram/init-data.js";
 import { TelegramLinks } from "../src/telegram/telegram-links.js";
 import { ApiClient } from "./support/client.js";
-import { createTestApp, createTestDatabase, type TestApp } from "./support/test-app.js";
+import { createTestApp, createTestDatabase, TEST_BOT_TOKEN, type TestApp } from "./support/test-app.js";
 
 class FakeTelegram {
-  readonly sent: { chatId: number; text: string; button?: { text: string; url: string } }[] = [];
+  readonly sent: { chatId: number; text: string; button?: { text: string; url?: string; web_app?: { url: string } } }[] = [];
+  readonly calls: string[] = [];
 
   readonly fetch = (async (url: string | URL | Request, init?: RequestInit) => {
-    const method = String(url).split("/").pop();
+    const method = String(url).split("/").pop()!;
+    this.calls.push(method);
     const body = JSON.parse(String(init?.body ?? "{}"));
     if (method === "sendMessage") this.sent.push({ chatId: body.chat_id, text: body.text, button: body.reply_markup?.inline_keyboard[0][0] });
     const result = method === "getMe" ? { username: "santa_test_bot" } : true;
@@ -107,7 +110,7 @@ describe("telegram notifier", () => {
 
     await notifier.notify([linked.id, silent.id], { kind: "draw_done", groupId: "g1", groupName: "Отдел <продаж>" });
     expect(telegram.sent).toHaveLength(1);
-    expect(telegram.sent[0]).toMatchObject({ chatId: 101, button: { url: "https://santa.example/g/g1" } });
+    expect(telegram.sent[0]).toMatchObject({ chatId: 101, button: { web_app: { url: "https://santa.example/g/g1" } } });
     expect(telegram.sent[0]!.text).toContain("Отдел &lt;продаж&gt;");
 
     const ping = { kind: "new_message", groupId: "g1", groupName: "Отдел" } as const;
@@ -145,5 +148,69 @@ describe("exchange reminders", () => {
     expect(notifier.sent[0]!.event.kind).toBe("exchange_soon");
     const [group] = await t.db.select().from(groups).where(eq(groups.id, body.group.id));
     expect(group?.exchangeRemindedAt).not.toBeNull();
+  });
+});
+
+function initData(signer: TelegramInitData, user: object, authDate = Math.floor(Date.now() / 1000)): string {
+  const params = new URLSearchParams({ auth_date: String(authDate), query_id: "AAE", user: JSON.stringify(user) });
+  params.set("hash", signer.sign(params));
+  return params.toString();
+}
+
+describe("mini app init data", () => {
+  const signer = new TelegramInitData(TEST_BOT_TOKEN);
+
+  it("accepts data signed with the bot token and reads name and language", () => {
+    const raw = initData(signer, { id: 42, first_name: "Айгерім", last_name: "Сапарова", language_code: "kk" });
+    expect(signer.verify(raw)).toEqual({ id: 42, name: "Айгерім Сапарова", locale: "kk" });
+  });
+
+  it("rejects tampered, foreign and stale data", () => {
+    const raw = initData(signer, { id: 42, first_name: "A" });
+    expect(signer.verify(raw.replace("42", "43"))).toBeNull();
+    expect(new TelegramInitData("999:other").verify(raw)).toBeNull();
+    expect(signer.verify(initData(signer, { id: 42 }, Math.floor(Date.now() / 1000) - 2 * 86400))).toBeNull();
+    expect(signer.verify("user=%7B%7D")).toBeNull();
+  });
+});
+
+describe("mini app sign in", () => {
+  const signer = new TelegramInitData(TEST_BOT_TOKEN);
+  const signIn = (data: string) => new ApiClient(t.app).call("POST", "/auth/telegram", { initData: data });
+
+  it("creates the account once and signs the same person in again", async () => {
+    const first = await signIn(initData(signer, { id: 9001, first_name: "Ерлан", language_code: "en" }));
+    expect(first.status).toBe(200);
+    expect(first.body.user).toMatchObject({ name: "Ерлан", locale: "en", hasTelegram: true });
+    expect(first.body.token).toBeTruthy();
+    const again = await signIn(initData(signer, { id: 9001, first_name: "Erlan" }));
+    expect(again.body.user.id).toBe(first.body.user.id);
+  });
+
+  it("opens the email account that already linked this Telegram", async () => {
+    const user = await new ApiClient(t.app).register("Bota");
+    await t.container.users.linkTelegram(user.id, 9002);
+    const { body } = await signIn(initData(signer, { id: 9002, first_name: "Bota" }));
+    expect(body.user.id).toBe(user.id);
+  });
+
+  it("refuses forged data", async () => {
+    const forged = initData(new TelegramInitData("1:fake"), { id: 9003, first_name: "X" });
+    expect((await signIn(forged)).status).toBe(401);
+  });
+});
+
+describe("mini app bot", () => {
+  it("sets the menu button and answers with a button that opens the app", async () => {
+    const webBot = new TelegramBot(new TelegramApi("token", telegram.fetch), t.container.users, tokens, texts, { error: () => undefined }, "https://santa.example");
+    webBot.start();
+    webBot.stop();
+    expect(telegram.calls).toContain("setChatMenuButton");
+    const say = (text: string) => webBot.handle({ update_id: 1, message: { text, from: { id: 5, language_code: "ru" }, chat: { id: 5, type: "private" } } });
+
+    await say("/start");
+    expect(telegram.sent.at(-1)).toMatchObject({ text: texts.reply("welcome", "ru"), button: { web_app: { url: "https://santa.example/" } } });
+    await say("/start join_ab12cd");
+    expect(telegram.sent.at(-1)).toMatchObject({ text: texts.reply("invited", "ru"), button: { web_app: { url: "https://santa.example/join/AB12CD" } } });
   });
 });

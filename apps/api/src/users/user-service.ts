@@ -48,10 +48,10 @@ export class UserService {
     return this.toPublic(user);
   }
 
-  async upsertTelegram(telegramId: number, name: string, avatar: string | null): Promise<PublicUser> {
+  async upsertTelegram(telegramId: number, name: string, locale: PublicUser["locale"]): Promise<PublicUser> {
     const [existing] = await this.db.select().from(users).where(eq(users.telegramId, telegramId));
     if (existing) return this.toPublic(existing);
-    const [user] = await this.db.insert(users).values({ telegramId, name, avatar }).returning();
+    const [user] = await this.db.insert(users).values({ telegramId, name, locale }).returning();
     return this.toPublic(user!);
   }
 

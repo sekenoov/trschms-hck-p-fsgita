@@ -11,6 +11,9 @@ interface Dictionary {
   howToLink: string;
   taken: string;
   stopped: string;
+  welcome: string;
+  invited: string;
+  openApp: string;
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -26,6 +29,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     howToLink: "Чтобы получать уведомления, открой приложение: Профиль, Уведомления в Telegram",
     taken: "Этот Telegram уже привязан к другому аккаунту",
     stopped: "Уведомления выключены. Включить снова можно в профиле",
+    welcome: "Тайный Санта прямо в Telegram. Создай группу или вступи по коду из приглашения",
+    invited: "Тебя позвали в группу Тайного Санты. Открой приложение, чтобы вступить",
+    openApp: "Открыть Тайного Санту",
   },
   kk: {
     events: {
@@ -39,6 +45,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     howToLink: "Хабарландыру алу үшін қосымшаны аш: Профиль, Telegram хабарландырулары",
     taken: "Бұл Telegram басқа аккаунтқа байланған",
     stopped: "Хабарландырулар өшірілді. Профильде қайта қосуға болады",
+    welcome: "Құпия Санта енді Telegram ішінде. Топ құр немесе шақырудағы кодпен қосыл",
+    invited: "Сені Құпия Санта тобына шақырды. Қосылу үшін қосымшаны аш",
+    openApp: "Құпия Сантаны ашу",
   },
   en: {
     events: {
@@ -52,6 +61,9 @@ const dictionaries: Record<Locale, Dictionary> = {
     howToLink: "To get notifications, open the app: Profile, Telegram notifications",
     taken: "This Telegram is already linked to another account",
     stopped: "Notifications are off. You can turn them on again in your profile",
+    welcome: "Secret Santa right inside Telegram. Create a group or join with a code from an invite",
+    invited: "You're invited to a Secret Santa group. Open the app to join",
+    openApp: "Open Secret Santa",
   },
 };
 

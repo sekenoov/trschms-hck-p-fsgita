@@ -1,5 +1,6 @@
 import { useI18n } from "../../i18n/I18nProvider";
 import { copyText } from "../../lib/clipboard";
+import { miniApp } from "../../lib/telegram";
 import { Button } from "../../ui/controls";
 import { Icon } from "../../ui/Icon";
 import type { ToastMessage } from "../../ui/Toast";
@@ -24,6 +25,11 @@ export function InvitePanel({ onToast, onDone }: InvitePanelProps) {
   };
 
   const share = async () => {
+    if (miniApp) {
+      miniApp.share(link, i18n.t("group.shareText", { name: view.details.name }));
+      onDone?.();
+      return;
+    }
     try {
       await navigator.share({ title: i18n.t("app.name"), text: i18n.t("group.shareText", { name: view.details.name }), url: link });
       onDone?.();
@@ -45,7 +51,7 @@ export function InvitePanel({ onToast, onDone }: InvitePanelProps) {
       <Button icon="link" onClick={() => copy(link, { title: i18n.t("group.copied"), note: i18n.t("group.copiedNote") })}>
         {i18n.t("group.copy")}
       </Button>
-      {"share" in navigator && (
+      {(miniApp || "share" in navigator) && (
         <Button variant="soft" icon="share" onClick={share}>
           {i18n.t("group.share")}
         </Button>

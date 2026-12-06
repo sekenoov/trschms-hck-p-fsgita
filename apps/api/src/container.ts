@@ -10,6 +10,7 @@ import { ExchangeService } from "./exchange/exchange-service.js";
 import { GroupAccess } from "./groups/group-access.js";
 import { GroupService } from "./groups/group-service.js";
 import type { Notifier } from "./notifications/notifier.js";
+import type { TelegramInitData } from "./telegram/init-data.js";
 import type { TelegramLinks } from "./telegram/telegram-links.js";
 import { UserService } from "./users/user-service.js";
 import { WishlistService } from "./wishlist/wishlist-service.js";
@@ -20,6 +21,7 @@ export interface ContainerOptions {
   secureCookies: boolean;
   draw?: SecretSantaDraw;
   telegramLinks?: TelegramLinks;
+  telegramAuth?: TelegramInitData;
 }
 
 export class Container {
@@ -32,8 +34,9 @@ export class Container {
   readonly chat: ChatService;
   readonly reminders: ExchangeReminders;
   readonly telegramLinks: TelegramLinks | null;
+  readonly telegramAuth: TelegramInitData | null;
 
-  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw(), telegramLinks }: ContainerOptions) {
+  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw(), telegramLinks, telegramAuth }: ContainerOptions) {
     const access = new GroupAccess(db);
     this.auth = new Authenticator(new SessionStore(db), secureCookies);
     this.users = new UserService(db, new PasswordHasher());
@@ -44,5 +47,6 @@ export class Container {
     this.chat = new ChatService(db, access, notifier);
     this.reminders = new ExchangeReminders(db, notifier);
     this.telegramLinks = telegramLinks ?? null;
+    this.telegramAuth = telegramAuth ?? null;
   }
 }

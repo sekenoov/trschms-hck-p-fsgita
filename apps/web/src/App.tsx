@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { useMe } from "./api/hooks";
+import { useMe, useTelegramSignIn } from "./api/hooks";
+import { miniApp } from "./lib/telegram";
 import { useI18n } from "./i18n/I18nProvider";
 import { AuthScreen } from "./screens/AuthScreen";
 import { CreateGroupScreen } from "./screens/CreateGroupScreen";
@@ -23,7 +24,13 @@ export function App() {
   const { i18n } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
+  const telegram = useTelegramSignIn();
+  const telegramWaiting = Boolean(miniApp) && !me && (telegram.isIdle || telegram.isPending);
   useLocaleFromProfile(me?.locale);
+
+  useEffect(() => {
+    if (!isLoading && !me && miniApp && telegram.isIdle) telegram.mutate({ initData: miniApp.initData });
+  }, [isLoading, me, telegram]);
 
   useEffect(() => {
     const invite = location.pathname.match(/^\/join\/([A-Za-z0-9]+)/)?.[1];
@@ -37,7 +44,7 @@ export function App() {
     }
   }, [me, location.pathname, navigate]);
 
-  if (isLoading) return <div className="splash">{i18n.t("common.loading")}</div>;
+  if (isLoading || telegramWaiting) return <div className="splash">{i18n.t("common.loading")}</div>;
   if (!me) return <AuthScreen />;
 
   return (

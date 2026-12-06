@@ -12,10 +12,7 @@ export interface TelegramUpdate {
   };
 }
 
-export interface UrlButton {
-  text: string;
-  url: string;
-}
+export type Button = { text: string; url: string } | { text: string; web_app: { url: string } };
 
 type Fetch = typeof fetch;
 
@@ -47,7 +44,11 @@ export class TelegramApi {
     return this.call("getUpdates", { offset, timeout, allowed_updates: ["message"] }, signal);
   }
 
-  async sendMessage(chatId: number, text: string, button?: UrlButton): Promise<void> {
+  async setMenuButton(text: string, url: string): Promise<void> {
+    await this.call("setChatMenuButton", { menu_button: { type: "web_app", text, web_app: { url } } });
+  }
+
+  async sendMessage(chatId: number, text: string, button?: Button): Promise<void> {
     await this.call("sendMessage", {
       chat_id: chatId,
       text,

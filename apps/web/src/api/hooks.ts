@@ -47,6 +47,8 @@ function useAuthMutation<V>(path: string) {
 
 export const useSignIn = () => useAuthMutation<{ email: string; password: string }>("/auth/login");
 
+export const useTelegramSignIn = () => useAuthMutation<{ initData: string }>("/auth/telegram");
+
 export const useSignUp = () => useAuthMutation<{ email: string; password: string; name: string }>("/auth/register");
 
 function endSession(client: QueryClient): void {

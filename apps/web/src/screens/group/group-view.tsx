@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { GroupDetails, Member, User } from "../../api/types";
+import { miniApp } from "../../lib/telegram";
 import { PEOPLE_KEYS, personAvatar, type Person, type PersonAvatar } from "../../ui/Avatar";
 
 export class GroupView {
@@ -71,7 +72,9 @@ export class GroupView {
   }
 
   get inviteLink(): string | null {
-    return this.details.inviteCode ? `${window.location.origin}/join/${this.details.inviteCode}` : null;
+    const code = this.details.inviteCode;
+    if (!code) return null;
+    return miniApp ? miniApp.inviteLink(code) : `${window.location.origin}/join/${code}`;
   }
 
   path(tab = ""): string {

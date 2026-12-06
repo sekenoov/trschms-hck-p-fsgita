@@ -11,6 +11,11 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { I18nProvider } from "./i18n/I18nProvider";
+import { miniApp } from "./lib/telegram";
+
+miniApp?.start();
+const invite = miniApp?.takeInvite();
+if (invite) sessionStorage.setItem("pendingInvite", invite);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },

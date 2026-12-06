@@ -42,6 +42,6 @@ export class TelegramNotifier implements Notifier {
   private button(groupId: string, locale: "ru" | "kk" | "en") {
     const origin = this.webOrigin.split(",")[0]!;
     if (!origin.startsWith("https://")) return undefined;
-    return { text: this.texts.reply("open", locale), url: `${origin}/g/${groupId}` };
+    return { text: this.texts.reply("open", locale), web_app: { url: `${origin}/g/${groupId}` } };
   }
 }

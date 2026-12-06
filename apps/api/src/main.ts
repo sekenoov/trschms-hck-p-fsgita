@@ -11,6 +11,7 @@ import { TelegramNotifier } from "./notifications/telegram-notifier.js";
 import { LinkTokens } from "./telegram/link-tokens.js";
 import { TelegramApi } from "./telegram/telegram-api.js";
 import { TelegramBot } from "./telegram/telegram-bot.js";
+import { TelegramInitData } from "./telegram/init-data.js";
 import { TelegramLinks } from "./telegram/telegram-links.js";
 
 await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
@@ -28,12 +29,14 @@ const container = new Container({
   notifier: new CompositeNotifier(channels),
   secureCookies: config.NODE_ENV === "production",
   telegramLinks: telegram && linkTokens ? new TelegramLinks(telegram, linkTokens) : undefined,
+  telegramAuth: config.TELEGRAM_BOT_TOKEN ? new TelegramInitData(config.TELEGRAM_BOT_TOKEN) : undefined,
 });
 
 const app = await buildApp({ db, container, webOrigin: config.WEB_ORIGIN, logger: config.NODE_ENV !== "test" });
 
 if (telegram && linkTokens) {
-  const bot = new TelegramBot(telegram, container.users, linkTokens, texts, app.log);
+  const webApp = config.WEB_ORIGIN.split(",")[0]!;
+  const bot = new TelegramBot(telegram, container.users, linkTokens, texts, app.log, webApp.startsWith("https://") ? webApp : null);
   bot.start();
   app.addHook("onClose", async () => bot.stop());
 }

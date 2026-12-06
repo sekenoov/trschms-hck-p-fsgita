@@ -21,11 +21,13 @@ export class TelegramBot {
     private readonly tokens: LinkTokens,
     private readonly texts: NotificationTexts,
     private readonly log: Logger,
+    private readonly webApp: string | null = null,
   ) {}
 
   start(): void {
     if (this.running) return;
     this.running = true;
+    if (this.webApp) this.api.setMenuButton(this.texts.reply("openApp", "ru"), this.webApp).catch((error) => this.log.error(error));
     void this.poll();
   }
 
@@ -40,9 +42,17 @@ export class TelegramBot {
     const [command, payload] = message.text.trim().split(/\s+/);
     const chatId = message.chat.id;
     const fallback = NotificationTexts.locale(message.from.language_code?.slice(0, 2));
+    const invite = payload?.match(/^join_([A-Za-z0-9]{4,12})$/)?.[1];
+    if (command === "/start" && invite) return this.open(chatId, "invited", fallback, `/join/${invite.toUpperCase()}`);
     if (command === "/start" && payload) return this.link(chatId, payload, fallback);
     if (command === "/stop") return this.unlink(chatId, fallback);
+    if (this.webApp) return this.open(chatId, "welcome", fallback, "/");
     await this.say(chatId, "howToLink", fallback);
+  }
+
+  private open(chatId: number, key: "welcome" | "invited", locale: Locale, path: string): Promise<void> {
+    const button = this.webApp ? { text: this.texts.reply("openApp", locale), web_app: { url: `${this.webApp}${path}` } } : undefined;
+    return this.api.sendMessage(chatId, this.texts.reply(key, locale), button);
   }
 
   private async link(chatId: number, token: string, fallback: Locale): Promise<void> {
