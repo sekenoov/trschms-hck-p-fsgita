@@ -83,6 +83,7 @@ describe("auth", () => {
     expect((await me.call("PATCH", "/me", { santaAvatar: "https://evil.example/me.jpg" })).status).toBe(400);
     expect((await me.call("PATCH", "/me", { avatar: "irbis" })).body.user.avatar).toBe("irbis");
     expect((await me.call("PATCH", "/me", { avatar: "https://evil.example/me.jpg" })).status).toBe(400);
+    expect((await me.call("PATCH", "/me", {})).status).toBe(200);
   });
 });
 

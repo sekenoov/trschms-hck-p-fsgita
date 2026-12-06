@@ -87,6 +87,7 @@ export class UserService {
   }
 
   async update(id: string, patch: ProfilePatch): Promise<PublicUser> {
+    if (Object.keys(patch).length === 0) return this.get(id);
     const [user] = await this.db
       .update(users)
       .set({ ...patch, ...(patch.name ? { name: patch.name.trim() } : {}) })
