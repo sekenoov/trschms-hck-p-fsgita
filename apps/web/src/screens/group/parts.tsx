@@ -24,7 +24,7 @@ export function TabScreen({ theme, snow, className, children }: TabScreenProps) 
   const unread = (chats.data?.santa.unread ?? 0) + (chats.data?.recipient.unread ?? 0);
   const items = [
     { to: view.path(), end: true, icon: "gift" as const, label: i18n.t("tabs.exchange") },
-    { to: view.path("chat"), icon: "chat" as const, label: i18n.t("tabs.chat"), badge: unread > 0 },
+    { to: view.path("chat"), icon: "chat" as const, label: i18n.t("tabs.chat"), badge: unread },
     { to: view.path("wishlist"), icon: "list" as const, label: i18n.t("tabs.wishlist") },
     { to: view.path("group"), icon: "users" as const, label: i18n.t("tabs.group") },
   ];

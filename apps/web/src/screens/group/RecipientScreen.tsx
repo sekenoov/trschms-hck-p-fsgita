@@ -68,36 +68,38 @@ export function RecipientScreen() {
           </div>
           <div className="pad">
             {wishlist.items.length === 0 && <p className="muted rcp__empty">{i18n.t("recipient.empty")}</p>}
-            {wishlist.items.map((item) => (
-              <ItemLine key={item.id} item={item} />
-            ))}
-            {wishlist.sizes && (
-              <div className="line">
-                <GlyphIcon icon="tag" />
-                <span className="line__main">
-                  <span className="line__title">{i18n.t("recipient.sizes")}</span>
-                  <span className="line__meta block">{wishlist.sizes}</span>
-                </span>
-              </div>
-            )}
-            {wishlist.dontGive && (
-              <div className="line">
-                <GlyphIcon icon="close" />
-                <span className="line__main">
-                  <span className="line__title">{i18n.t("recipient.dontGive")}</span>
-                  <span className="line__meta block">{wishlist.dontGive}</span>
-                </span>
-              </div>
-            )}
-            {data.receivedAt && (
-              <div className="line">
-                <GlyphIcon icon="check" />
-                <span className="line__main">
-                  <span className="line__title">{i18n.t("recipient.received")}</span>
-                  {data.thanks && <span className="line__meta block">«{data.thanks}»</span>}
-                </span>
-              </div>
-            )}
+            <div className="ios-list">
+              {wishlist.items.map((item) => (
+                <ItemLine key={item.id} item={item} />
+              ))}
+              {wishlist.sizes && (
+                <div className="line">
+                  <GlyphIcon icon="tag" />
+                  <span className="line__main">
+                    <span className="line__title">{i18n.t("recipient.sizes")}</span>
+                    <span className="line__meta block">{wishlist.sizes}</span>
+                  </span>
+                </div>
+              )}
+              {wishlist.dontGive && (
+                <div className="line">
+                  <GlyphIcon icon="close" />
+                  <span className="line__main">
+                    <span className="line__title">{i18n.t("recipient.dontGive")}</span>
+                    <span className="line__meta block">{wishlist.dontGive}</span>
+                  </span>
+                </div>
+              )}
+              {data.receivedAt && (
+                <div className="line">
+                  <GlyphIcon icon="check" />
+                  <span className="line__main">
+                    <span className="line__title">{i18n.t("recipient.received")}</span>
+                    {data.thanks && <span className="line__meta block">«{data.thanks}»</span>}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
           <div className="spacer" />
           <div className="pad rcp__slider">

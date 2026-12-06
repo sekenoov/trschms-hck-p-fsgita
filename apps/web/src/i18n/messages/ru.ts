@@ -10,6 +10,7 @@ export const ru = {
   "common.error": "Что-то пошло не так. Попробуй ещё раз",
   "common.tenge": "{amount} ₸",
 
+  "common.close": "Закрыть",
   "common.delete": "Удалить",
   "common.add": "Добавить",
 

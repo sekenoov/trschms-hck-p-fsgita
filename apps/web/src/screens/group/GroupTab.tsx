@@ -8,6 +8,7 @@ import { Avatar, AvatarStack } from "../../ui/Avatar";
 import { Button, IconButton, Notice } from "../../ui/controls";
 import { DragSlider } from "../../ui/DragSlider";
 import { Icon } from "../../ui/Icon";
+import { BottomSheet } from "../../ui/BottomSheet";
 import { Toast, useToast } from "../../ui/Toast";
 import { useGroupView } from "./group-view";
 import { InvitePanel } from "./invite";
@@ -45,9 +46,11 @@ function Members() {
   return (
     <section className="pad grp__section">
       <h2 className="grp__h">{i18n.t("group.members")}</h2>
-      {view.members.map((m) => (
-        <MemberLine key={m.id} member={m} />
-      ))}
+      <div className="ios-list">
+        {view.members.map((m) => (
+          <MemberLine key={m.id} member={m} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -100,12 +103,16 @@ function Exclusions() {
       </button>
       {expanded && (
         <>
-          {data.map((x) => (
-            <div key={x.id} className="line">
-              <span className="line__main line__title">{i18n.t("group.pair", { a: view.name(x.a), b: view.name(x.b) })}</span>
-              <IconButton icon="close" label={i18n.t("common.delete")} onClick={() => remove.mutate(x.id)} disabled={remove.isPending} />
+          {data.length > 0 && (
+            <div className="ios-list">
+              {data.map((x) => (
+                <div key={x.id} className="line">
+                  <span className="line__main line__title">{i18n.t("group.pair", { a: view.name(x.a), b: view.name(x.b) })}</span>
+                  <IconButton icon="close" label={i18n.t("common.delete")} className="grp__remove" onClick={() => remove.mutate(x.id)} disabled={remove.isPending} />
+                </div>
+              ))}
             </div>
-          ))}
+          )}
           <form className="grp__pair" onSubmit={submit}>
             {select("a", i18n.t("group.pickA"))}
             {select("b", i18n.t("group.pickB"))}
@@ -124,9 +131,11 @@ function Facts() {
   return (
     <section className="pad grp__section">
       <h2 className="grp__h">{i18n.t("group.settings")}</h2>
-      <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
-      <FactLine label={i18n.t("group.drawAt")} value={i18n.moment(view.details.drawAt)} />
-      <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
+      <div className="ios-list">
+        <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
+        <FactLine label={i18n.t("group.drawAt")} value={i18n.moment(view.details.drawAt)} />
+        <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
+      </div>
       {view.isOwner && view.open && (
         <Link to={view.path("edit")} className="btn btn--soft grp__edit">
           {i18n.t("group.edit")}
@@ -217,23 +226,19 @@ function OpenPairs() {
           <span className="line__title">{i18n.t("group.openPairs")}</span>
           <span className="line__meta block">{revealOnExchange ? i18n.t("group.openPairsAuto", { date: i18n.moment(exchangeAt) }) : i18n.t("group.openPairsManual")}</span>
         </span>
-        {!confirming && (
-          <button type="button" className="chip-btn" onClick={() => setConfirming(true)}>
-            {i18n.t("group.openNow")}
-          </button>
-        )}
+        <button type="button" className="chip-btn" onClick={() => setConfirming(true)}>
+          {i18n.t("group.openNow")}
+        </button>
       </div>
-      {confirming && (
-        <div className="stack-v grp__confirm">
-          <Notice tone="info">{i18n.t("group.openConfirm")}</Notice>
-          <Button onClick={() => open.mutate()} busy={open.isPending}>
-            {i18n.t("group.openPairs")}
-          </Button>
-          <Button variant="ghost" onClick={() => setConfirming(false)}>
-            {i18n.t("common.cancel")}
-          </Button>
-        </div>
-      )}
+      <BottomSheet open={confirming} title={i18n.t("group.openPairs")} onClose={() => setConfirming(false)}>
+        <p className="muted">{i18n.t("group.openConfirm")}</p>
+        <Button onClick={() => open.mutate(undefined, { onSuccess: () => setConfirming(false) })} busy={open.isPending}>
+          {i18n.t("group.openPairs")}
+        </Button>
+        <Button variant="soft" onClick={() => setConfirming(false)}>
+          {i18n.t("common.cancel")}
+        </Button>
+      </BottomSheet>
     </>
   );
 }
@@ -282,9 +287,11 @@ function Pairs() {
   return (
     <section className="pad grp__section">
       <h2 className="grp__h">{i18n.t("group.pairs")}</h2>
-      {data.map((pair, i) => (
-        <PairLine key={pair.giver?.id ?? i} pair={pair} />
-      ))}
+      <div className="ios-list">
+        {data.map((pair, i) => (
+          <PairLine key={pair.giver?.id ?? i} pair={pair} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -298,11 +305,13 @@ function DrawnGroup() {
       {view.isOwner && <OwnerProgress />}
       {view.revealed && <Pairs />}
       <section className="pad grp__section">
-        <div className="line">
-          <span className="line__main line__title">{i18n.t("group.members")}</span>
-          <AvatarStack people={view.members} max={4} size={30} />
+        <div className="ios-list">
+          <div className="line">
+            <span className="line__main line__title">{i18n.t("group.members")}</span>
+            <AvatarStack people={view.members} max={4} size={30} />
+          </div>
+          {view.isOwner && !view.revealed && <OpenPairs />}
         </div>
-        {view.isOwner && !view.revealed && <OpenPairs />}
       </section>
       <Facts />
       {view.isOwner && !view.revealed && (

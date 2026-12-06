@@ -38,14 +38,16 @@ export function TelegramSection() {
       <h2 className="title-m">{i18n.t("profile.telegram")}</h2>
       <p className="muted profile__hint">{i18n.t("profile.telegramHint")}</p>
       {linked ? (
-        <div className="line profile__tg">
-          <span className="fav fav--glyph">
-            <Icon name="check" size={18} />
-          </span>
-          <span className="line__main line__title">{i18n.t("profile.telegramOn")}</span>
-          <button type="button" className="chip-btn" onClick={() => unlink.mutate()} disabled={unlink.isPending}>
-            {i18n.t("profile.telegramOff")}
-          </button>
+        <div className="ios-list profile__tg">
+          <div className="line">
+            <span className="fav fav--glyph">
+              <Icon name="check" size={18} />
+            </span>
+            <span className="line__main line__title">{i18n.t("profile.telegramOn")}</span>
+            <button type="button" className="chip-btn" onClick={() => unlink.mutate()} disabled={unlink.isPending}>
+              {i18n.t("profile.telegramOff")}
+            </button>
+          </div>
         </div>
       ) : (
         <div className="stack-v profile__tg">

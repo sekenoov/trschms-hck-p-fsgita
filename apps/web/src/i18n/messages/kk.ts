@@ -94,6 +94,7 @@ export const kk: Messages = {
   "profile.delete": "Аккаунтты жою",
   "profile.deleteConfirm": "Аккаунт пен деректер біржола жойылады. Жеребе тартылса, сенің алушың сенің Сантаңа өтеді",
 
+  "common.close": "Жабу",
   "common.delete": "Жою",
   "common.add": "Қосу",
 

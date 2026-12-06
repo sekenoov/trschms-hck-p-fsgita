@@ -1,5 +1,7 @@
 :root {
-  --font: "Geologica", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geologica", system-ui, sans-serif;
+  --font-display: "Geologica", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --badge: #e5383b;
   --spruce: #1f3a2b;
   --spruce-2: #2f5a44;
   --night: #13241a;
@@ -23,6 +25,10 @@
 }
 
 .theme-spruce {
+  --surface: rgba(240, 238, 233, 0.08);
+  --separator: rgba(240, 238, 233, 0.12);
+  --text-3: rgba(240, 238, 233, 0.45);
+  --switch-on: #34c759;
   --link: var(--gold);
   --bg: radial-gradient(90% 46% at 62% 46%, #2f5a44 0%, rgba(47, 90, 68, 0) 100%), linear-gradient(180deg, #244532 0%, #1f3a2b 42%, #142b1e 100%);
   --text: var(--cloud);
@@ -39,6 +45,10 @@
 }
 
 .theme-cranberry {
+  --surface: rgba(20, 0, 4, 0.18);
+  --separator: rgba(240, 238, 233, 0.16);
+  --text-3: rgba(240, 238, 233, 0.5);
+  --switch-on: #34c759;
   --link: #ffd98a;
   --bg: radial-gradient(80% 34% at 50% 26%, #bd333b 0%, rgba(189, 51, 59, 0) 100%), linear-gradient(180deg, #ad2530 0%, #a3202b 40%, #82151e 100%);
   --text: var(--cloud);
@@ -55,6 +65,10 @@
 }
 
 .theme-cloud {
+  --surface: #ffffff;
+  --separator: rgba(60, 60, 67, 0.14);
+  --text-3: rgba(60, 60, 67, 0.45);
+  --switch-on: #2f8a55;
   --link: var(--spruce-2);
   --bg: radial-gradient(70% 34% at 92% 14%, #ffffff 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #f4f2ed 0%, #f0eee9 45%, #e6e2d8 100%);
   --text: var(--ink);
@@ -71,6 +85,10 @@
 }
 
 .theme-frost {
+  --surface: #ffffff;
+  --separator: rgba(60, 60, 67, 0.14);
+  --text-3: rgba(60, 60, 67, 0.45);
+  --switch-on: #2f8a55;
   --link: var(--spruce-2);
   --bg: radial-gradient(60% 24% at 84% 22%, #f7fbfb 0%, rgba(247, 251, 251, 0) 100%), linear-gradient(180deg, #e9efef 0%, #e3eaea 45%, #d5dfdf 100%);
   --text: var(--ink);
@@ -87,6 +105,10 @@
 }
 
 .theme-night {
+  --surface: rgba(240, 238, 233, 0.06);
+  --separator: rgba(240, 238, 233, 0.1);
+  --text-3: rgba(240, 238, 233, 0.4);
+  --switch-on: #34c759;
   --link: var(--gold);
   --bg: linear-gradient(180deg, #1a3324 0%, #13241a 45%, #0b1610 100%);
   --text: var(--cloud);

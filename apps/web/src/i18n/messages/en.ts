@@ -94,6 +94,7 @@ export const en: Messages = {
   "profile.delete": "Delete account",
   "profile.deleteConfirm": "Your account and data will be gone for good. If names are drawn, your recipient goes to your Santa",
 
+  "common.close": "Close",
   "common.delete": "Delete",
   "common.add": "Add",
 

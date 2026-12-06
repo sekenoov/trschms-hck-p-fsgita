@@ -194,15 +194,17 @@ export function WishlistTab() {
           <ItemEditor key="new" draft={draft} onClose={() => setDraft(null)} />
         </div>
       )}
-      <div className="pad wish__list">
-        {data?.items.length === 0 && !draft && <p className="muted wish__empty">{i18n.t("wishlist.empty")}</p>}
-        {data?.items.map((item) =>
-          draft?.id === item.id ? (
-            <ItemEditor key={item.id} draft={draft} onClose={() => setDraft(null)} />
-          ) : (
-            <ItemLine key={item.id} item={item} onEdit={() => setDraft(toDraft(item))} />
-          ),
-        )}
+      {data?.items.length === 0 && !draft && <p className="pad muted wish__empty">{i18n.t("wishlist.empty")}</p>}
+      <div className={`pad wish__list ${data?.items.length ? "" : "wish__list--empty"}`}>
+        <div className="ios-list">
+          {data?.items.map((item) =>
+            draft?.id === item.id ? (
+              <ItemEditor key={item.id} draft={draft} onClose={() => setDraft(null)} />
+            ) : (
+              <ItemLine key={item.id} item={item} onEdit={() => setDraft(toDraft(item))} />
+            ),
+          )}
+        </div>
       </div>
       <h2 className="pad wish__h">{i18n.t("wishlist.dontGive")}</h2>
       {data && <DontGive value={data.dontGive} />}
