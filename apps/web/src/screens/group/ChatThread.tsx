@@ -146,14 +146,14 @@ function SantaStatus() {
         {data.receivedAt && !data.thanks && (
           <form className="pinned__thanks" onSubmit={submitThanks}>
             <input value={thanks} onChange={(e) => setThanks(e.target.value)} placeholder={i18n.t("chat.thanksPlaceholder")} aria-label={i18n.t("chat.thanksPlaceholder")} maxLength={500} />
-            <button type="submit" className="chip-btn chip-btn--gold" disabled={!thanks.trim() || received.isPending}>
+            <button type="submit" className="chip-btn chip-btn--accent" disabled={!thanks.trim() || received.isPending}>
               {i18n.t("chat.sendThanks")}
             </button>
           </form>
         )}
       </div>
       {!data.receivedAt && (
-        <button type="button" className="chip-btn chip-btn--gold" onClick={() => received.mutate({ received: true })} disabled={received.isPending}>
+        <button type="button" className="chip-btn chip-btn--accent" onClick={() => received.mutate({ received: true })} disabled={received.isPending}>
           {i18n.t("chat.gotGift")}
         </button>
       )}

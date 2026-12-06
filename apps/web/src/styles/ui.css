@@ -92,8 +92,14 @@
 }
 
 .btn--primary {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 16px rgba(200, 49, 61, 0.28);
+}
+
+.on-card .btn--soft {
+  background: #fff;
+  border: 1px solid var(--field-line);
 }
 
 .btn--soft {
@@ -387,8 +393,8 @@
   width: 52px;
   height: 52px;
   border-radius: 10px;
-  background: var(--gold);
-  color: var(--on-gold);
+  background: #fff;
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -722,9 +728,9 @@
   opacity: 0.55;
 }
 
-.chip-btn--gold {
-  background: var(--gold);
-  color: var(--on-gold);
+.chip-btn--accent {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .select {
@@ -957,7 +963,9 @@
 }
 
 .bsheet__body {
-  background: var(--card, var(--cloud));
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #f4f1ec;
   border-radius: 20px 20px 0 0;
   padding: 10px 20px calc(var(--safe-bottom) + 24px);
   display: flex;

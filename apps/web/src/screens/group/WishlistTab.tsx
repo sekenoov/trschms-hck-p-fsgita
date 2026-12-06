@@ -4,9 +4,11 @@ import type { WishlistItem } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../lib/errors";
 import { parseUrl, storeOf } from "../../lib/stores";
+import { BottomSheet } from "../../ui/BottomSheet";
 import { Button, Field, Notice } from "../../ui/controls";
 import { Drift } from "../../ui/Drift";
 import { Icon } from "../../ui/Icon";
+import { Toast, useToast, type ToastMessage } from "../../ui/Toast";
 import { useGroupView } from "./group-view";
 import { GiftCard, GroupHeader, TabScreen } from "./parts";
 import "./group.css";
@@ -19,10 +21,14 @@ interface Draft {
   note: string;
 }
 
+type Sheet = { kind: "gift"; draft: Draft } | { kind: "letter" } | { kind: "hints" } | null;
+
 const emptyDraft: Draft = { title: "", url: "", price: "", note: "" };
 
+const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
 function toDraft(item: WishlistItem): Draft {
-  return { id: item.id, title: item.title, url: item.url ?? "", price: item.price ? String(item.price) : "", note: item.note ?? "" };
+  return { id: item.id, title: item.title, url: item.url ?? "", price: item.price ? grouped(String(item.price)) : "", note: item.note ?? "" };
 }
 
 function toInput(draft: Draft): ItemInput {
@@ -31,159 +37,60 @@ function toInput(draft: Draft): ItemInput {
   return { title: draft.title.trim(), url, store: storeOf(url), price: price > 0 ? price : null, note: draft.note.trim() || null };
 }
 
-function ItemEditor({ draft, onClose }: { draft: Draft; onClose(): void }) {
+interface FormProps {
+  onDone(message: ToastMessage): void;
+}
+
+function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const add = useAddItem(view.id);
   const update = useUpdateItem(view.id);
   const remove = useRemoveItem(view.id);
   const [form, setForm] = useState(draft);
-  const title = useRef<HTMLInputElement>(null);
   const busy = add.isPending || update.isPending || remove.isPending;
   const error = add.error ?? update.error ?? remove.error;
-
-  useEffect(() => title.current?.focus(), []);
 
   const set = (key: keyof Draft) => (event: { target: { value: string } }) => setForm({ ...form, [key]: event.target.value });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const input = toInput(form);
-    if (form.id) update.mutate({ itemId: form.id, ...input }, { onSuccess: onClose });
-    else add.mutate(input, { onSuccess: onClose });
+    if (form.id) update.mutate({ itemId: form.id, ...input }, { onSuccess: () => onDone({ title: i18n.t("wishlist.giftSaved") }) });
+    else add.mutate(input, { onSuccess: () => onDone({ title: i18n.t("wishlist.giftAdded") }) });
   };
 
   return (
-    <form className="stack-v wish__editor" onSubmit={submit}>
-      <Field ref={title} label={i18n.t("wishlist.itemTitle")} placeholder={i18n.t("wishlist.itemTitleHint")} value={form.title} onChange={set("title")} maxLength={200} required />
-      <Field label={i18n.t("wishlist.url")} type="url" inputMode="url" placeholder="https://kaspi.kz/shop/p/…" value={form.url} onChange={set("url")} />
-      <Field label={i18n.t("wishlist.price")} inputMode="numeric" value={form.price} onChange={set("price")} />
+    <form className="stack-v" onSubmit={submit}>
+      <Field label={i18n.t("wishlist.itemTitle")} placeholder={i18n.t("wishlist.itemTitleHint")} value={form.title} onChange={set("title")} maxLength={200} required />
+      <Field label={i18n.t("wishlist.url")} hint={i18n.t("wishlist.urlHint")} type="url" inputMode="url" placeholder="https://kaspi.kz/shop/p/…" value={form.url} onChange={set("url")} />
+      <Field
+        label={i18n.t("wishlist.price")}
+        inputMode="numeric"
+        value={form.price}
+        onChange={(e) => setForm({ ...form, price: grouped(e.target.value.replace(/\D/g, "").slice(0, 9)) })}
+        trailing={<span className="field__suffix">₸</span>}
+      />
       <Field label={i18n.t("wishlist.note")} placeholder={i18n.t("wishlist.notePlaceholder")} value={form.note} onChange={set("note")} maxLength={500} />
       {error && <Notice>{errorText(i18n, error)}</Notice>}
       <Button type="submit" busy={busy} disabled={!form.title.trim()}>
-        {i18n.t("common.save")}
+        {i18n.t(form.id ? "common.save" : "wishlist.giftAdd")}
       </Button>
-      <div className="wish__editor-row">
-        {form.id && (
-          <Button type="button" variant="danger" icon="trash" onClick={() => remove.mutate(form.id!, { onSuccess: onClose })}>
-            {i18n.t("common.delete")}
-          </Button>
-        )}
-        <Button type="button" variant="ghost" onClick={onClose}>
-          {i18n.t("common.cancel")}
+      {form.id && (
+        <Button type="button" variant="danger" icon="trash" onClick={() => remove.mutate(form.id!, { onSuccess: () => onDone({ title: i18n.t("wishlist.giftRemoved") }) })}>
+          {i18n.t("common.delete")}
         </Button>
-      </div>
-    </form>
-  );
-}
-
-function AddBar({ onDraft }: { onDraft(draft: Draft): void }) {
-  const { i18n } = useI18n();
-  const view = useGroupView();
-  const add = useAddItem(view.id);
-  const [text, setText] = useState("");
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const value = text.trim();
-    if (!value) return;
-    if (parseUrl(value)) onDraft({ ...emptyDraft, url: value });
-    else add.mutate(toInput({ ...emptyDraft, title: value }));
-    setText("");
-  };
-
-  return (
-    <form className="wish__add" onSubmit={submit}>
-      <Icon name="link" />
-      <input
-        className="wish__add-input"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={i18n.t("wishlist.addPlaceholder")}
-        aria-label={i18n.t("wishlist.addPlaceholder")}
-        maxLength={1000}
-      />
-      <button className="wish__add-btn" type="submit" aria-label={i18n.t("common.add")} disabled={add.isPending}>
-        <Icon name="plus" />
-      </button>
-    </form>
-  );
-}
-
-const splitTags = (value: string | null) =>
-  (value ?? "")
-    .split(/[,;\n]/)
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-
-function DontGive({ value }: { value: string | null }) {
-  const { i18n } = useI18n();
-  const view = useGroupView();
-  const save = usePreferences(view.id);
-  const [adding, setAdding] = useState(false);
-  const [text, setText] = useState("");
-  const tags = splitTags(value);
-
-  const commit = (next: string[]) => save.mutate({ dontGive: next.length ? next.join(", ") : null });
-
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    const tag = text.trim();
-    if (tag && !tags.includes(tag)) commit([...tags, tag]);
-    setText("");
-    setAdding(false);
-  };
-
-  return (
-    <div className="pad tags">
-      {tags.map((tag) => (
-        <button key={tag} type="button" className="tag" onClick={() => commit(tags.filter((t) => t !== tag))} aria-label={i18n.t("wishlist.removeTag", { tag })}>
-          <span>{tag}</span>
-          <Icon name="close" size={14} />
-        </button>
-      ))}
-      {adding ? (
-        <form onSubmit={submit} className="tag tag--input">
-          <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onBlur={() => submit()} placeholder={i18n.t("wishlist.tagPlaceholder")} maxLength={60} aria-label={i18n.t("wishlist.dontGive")} />
-        </form>
-      ) : (
-        <button type="button" className="tag tag--add" onClick={() => setAdding(true)}>
-          <Icon name="plus" size={14} />
-          <span>{i18n.t("wishlist.addTag")}</span>
-        </button>
       )}
-    </div>
+    </form>
   );
 }
 
-function Sizes({ value }: { value: string | null }) {
-  const { i18n } = useI18n();
-  const view = useGroupView();
-  const save = usePreferences(view.id);
-  const [text, setText] = useState(value ?? "");
-  useEffect(() => setText(value ?? ""), [value]);
-
-  return (
-    <div className="pad wish__sizes">
-      <Field
-        label={i18n.t("wishlist.sizes")}
-        placeholder={i18n.t("wishlist.sizesPlaceholder")}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => text.trim() !== (value ?? "") && save.mutate({ sizes: text.trim() || null })}
-        maxLength={200}
-      />
-    </div>
-  );
-}
-
-function Letter({ value }: { value: string | null }) {
+function LetterForm({ value, onDone }: FormProps & { value: string | null }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const save = usePreferences(view.id);
   const [text, setText] = useState(value ?? "");
   const area = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => setText(value ?? ""), [value]);
 
   useEffect(() => {
     const el = area.current;
@@ -192,20 +99,81 @@ function Letter({ value }: { value: string | null }) {
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
 
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate({ letter: text.trim() || null }, { onSuccess: () => onDone({ title: i18n.t("wishlist.letterSaved"), note: i18n.t("wishlist.letterHint") }) });
+  };
+
   return (
-    <label className="letter">
-      <span className="letter__label">{i18n.t("wishlist.letter")}</span>
-      <textarea
-        ref={area}
-        className="letter__text"
-        rows={3}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => text.trim() !== (value ?? "") && save.mutate({ letter: text.trim() || null })}
-        placeholder={i18n.t("wishlist.letterPlaceholder")}
-        maxLength={600}
-      />
-    </label>
+    <form className="stack-v" onSubmit={submit}>
+      <div className="letter">
+        <textarea
+          ref={area}
+          className="letter__text"
+          rows={4}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={i18n.t("wishlist.letterPlaceholder")}
+          aria-label={i18n.t("wishlist.letter")}
+          maxLength={600}
+         
+        />
+      </div>
+      <p className="muted form-note">{i18n.t("wishlist.letterHint")}</p>
+      {save.error && <Notice>{errorText(i18n, save.error)}</Notice>}
+      <Button type="submit" busy={save.isPending}>
+        {i18n.t("wishlist.letterSave")}
+      </Button>
+    </form>
+  );
+}
+
+function HintsForm({ sizes, dontGive, onDone }: FormProps & { sizes: string | null; dontGive: string | null }) {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const save = usePreferences(view.id);
+  const [form, setForm] = useState({ sizes: sizes ?? "", dontGive: dontGive ?? "" });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate({ sizes: form.sizes.trim() || null, dontGive: form.dontGive.trim() || null }, { onSuccess: () => onDone({ title: i18n.t("wishlist.hintsSaved") }) });
+  };
+
+  return (
+    <form className="stack-v" onSubmit={submit}>
+      <Field label={i18n.t("wishlist.sizes")} placeholder={i18n.t("wishlist.sizesPlaceholder")} value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} maxLength={200} />
+      <Field label={i18n.t("wishlist.dontGive")} placeholder={i18n.t("wishlist.dontGivePlaceholder")} value={form.dontGive} onChange={(e) => setForm({ ...form, dontGive: e.target.value })} maxLength={500} />
+      {save.error && <Notice>{errorText(i18n, save.error)}</Notice>}
+      <Button type="submit" busy={save.isPending}>
+        {i18n.t("common.save")}
+      </Button>
+    </form>
+  );
+}
+
+function LetterCard({ value, onOpen }: { value: string | null; onOpen(): void }) {
+  const { i18n } = useI18n();
+  return (
+    <button type="button" className={`letter letter--card ${value ? "" : "letter--empty"}`} onClick={onOpen}>
+      <span className="letter__text">{value ?? i18n.t("wishlist.letterEmpty")}</span>
+      <span className="letter__action">
+        {!value && <Icon name="plus" size={18} />}
+        {i18n.t(value ? "common.edit" : "wishlist.letterWrite")}
+      </span>
+    </button>
+  );
+}
+
+function HintRow({ label, value, onOpen }: { label: string; value: string | null; onOpen(): void }) {
+  const { i18n } = useI18n();
+  return (
+    <button type="button" className="line line--button" onClick={onOpen}>
+      <span className="line__main">
+        <span className="line__title">{label}</span>
+        <span className={`line__meta block ${value ? "" : "wish__unset"}`}>{value ?? i18n.t("wishlist.notSet")}</span>
+      </span>
+      <Icon name="chevronRight" className="line__end" />
+    </button>
   );
 }
 
@@ -213,7 +181,15 @@ export function WishlistTab() {
   const { i18n } = useI18n();
   const view = useGroupView();
   const { data } = useWishlist(view.id);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const { toast, show, hide } = useToast();
+  const items = data?.items ?? [];
+
+  const close = () => setSheet(null);
+  const done = (message: ToastMessage) => {
+    close();
+    show(message);
+  };
 
   return (
     <TabScreen theme="cocoa" className="wish">
@@ -221,27 +197,51 @@ export function WishlistTab() {
       <img className="wish__gift" src="/img/gift.png" alt="" />
       <h1 className="pad title-xl wish__title">{i18n.t("wishlist.title")}</h1>
       <p className="pad muted wish__sub">{i18n.t("wishlist.sub")}</p>
-      <Drift>
-        <div className="pad">
-          {data && <Letter value={data.letter} />}
-          <h2 className="drift-h">{i18n.t("wishlist.gifts")}</h2>
-        </div>
-        <AddBar onDraft={setDraft} />
-        <div className="pad gifts">
-          {draft && !draft.id && <ItemEditor key="new" draft={draft} onClose={() => setDraft(null)} />}
-          {data?.items.length === 0 && !draft && <p className="muted wish__empty">{i18n.t("wishlist.empty")}</p>}
-          {data?.items.map((item) =>
-            draft?.id === item.id ? (
-              <ItemEditor key={item.id} draft={draft} onClose={() => setDraft(null)} />
-            ) : (
-              <GiftCard key={item.id} item={item} onEdit={() => setDraft(toDraft(item))} />
-            ),
-          )}
-        </div>
-        <h2 className="pad drift-h">{i18n.t("wishlist.dontGive")}</h2>
-        {data && <DontGive value={data.dontGive} />}
-        {data && <Sizes value={data.sizes} />}
-      </Drift>
+      {data && (
+        <Drift>
+          <div className="pad wish__body">
+            <section>
+              <h2 className="drift-h">{i18n.t("wishlist.letter")}</h2>
+              <LetterCard value={data.letter} onOpen={() => setSheet({ kind: "letter" })} />
+            </section>
+            <section>
+              <h2 className="drift-h grp__h--row">
+                <span>{i18n.t("wishlist.gifts")}</span>
+                {items.length > 0 && <span className="grp__count tabular">{items.length}</span>}
+              </h2>
+              {items.length === 0 ? (
+                <p className="muted wish__empty">{i18n.t("wishlist.empty")}</p>
+              ) : (
+                <div className="gifts">
+                  {items.map((item) => (
+                    <GiftCard key={item.id} item={item} onEdit={() => setSheet({ kind: "gift", draft: toDraft(item) })} />
+                  ))}
+                </div>
+              )}
+              <Button variant={items.length ? "soft" : "primary"} icon="plus" className="wish__add-gift" onClick={() => setSheet({ kind: "gift", draft: emptyDraft })}>
+                {i18n.t("wishlist.addGift")}
+              </Button>
+            </section>
+            <section>
+              <h2 className="drift-h">{i18n.t("wishlist.hints")}</h2>
+              <div className="ios-list">
+                <HintRow label={i18n.t("wishlist.sizes")} value={data.sizes} onOpen={() => setSheet({ kind: "hints" })} />
+                <HintRow label={i18n.t("wishlist.dontGive")} value={data.dontGive} onOpen={() => setSheet({ kind: "hints" })} />
+              </div>
+            </section>
+          </div>
+          <BottomSheet open={sheet?.kind === "gift"} title={i18n.t(sheet?.kind === "gift" && sheet.draft.id ? "wishlist.giftEdit" : "wishlist.giftNew")} onClose={close}>
+            {sheet?.kind === "gift" && <GiftForm key={sheet.draft.id ?? "new"} draft={sheet.draft} onDone={done} />}
+          </BottomSheet>
+          <BottomSheet open={sheet?.kind === "letter"} title={i18n.t("wishlist.letter")} onClose={close}>
+            <LetterForm value={data.letter} onDone={done} />
+          </BottomSheet>
+          <BottomSheet open={sheet?.kind === "hints"} title={i18n.t("wishlist.hints")} onClose={close}>
+            <HintsForm sizes={data.sizes} dontGive={data.dontGive} onDone={done} />
+          </BottomSheet>
+        </Drift>
+      )}
+      <Toast toast={toast} onClose={hide} />
     </TabScreen>
   );
 }

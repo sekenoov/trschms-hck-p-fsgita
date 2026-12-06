@@ -2,6 +2,8 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geologica", system-ui, sans-serif;
   --font-display: "Geologica", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --badge: #e5383b;
+  --accent: #c8313d;
+  --on-accent: #fff;
   --spruce: #1f3a2b;
   --spruce-2: #2f5a44;
   --night: #13241a;

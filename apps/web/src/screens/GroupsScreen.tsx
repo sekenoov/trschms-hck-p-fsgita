@@ -25,9 +25,9 @@ function GroupCard({ group }: { group: GroupSummary }) {
         <span className="gcard__facts">
           {i18n.t("groups.members", { count: group.members ?? 0 })}, {i18n.t("groups.budget", { amount: i18n.money(group.budget) })}
         </span>
-        <span className="gcard__open">
-          {i18n.t("groups.open")}
-          <Icon name="chevronRight" size={18} />
+        <span className="gcard__go">
+          <span className="visually-hidden">{i18n.t("groups.open")}</span>
+          <Icon name="chevronRight" size={20} />
         </span>
       </span>
     </Link>

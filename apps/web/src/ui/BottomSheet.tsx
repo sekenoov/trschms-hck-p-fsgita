@@ -16,7 +16,10 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) {
+      el.showModal();
+      el.querySelector<HTMLElement>("input, textarea")?.focus();
+    }
     if (!open && el.open) el.close();
   }, [open]);
 
@@ -30,7 +33,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
             <Icon name="close" size={18} />
           </button>
         </div>
-        {children}
+        {open && children}
       </div>
     </dialog>
   );

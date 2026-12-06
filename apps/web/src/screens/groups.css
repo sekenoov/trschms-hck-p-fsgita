@@ -109,16 +109,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.gcard__open {
-  display: inline-flex;
+.gcard__go {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
   align-items: center;
-  gap: 2px;
-  height: 36px;
-  padding: 0 8px 0 14px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: var(--cloud);
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
   flex: none;
+  box-shadow: 0 4px 12px rgba(200, 49, 61, 0.3);
 }
