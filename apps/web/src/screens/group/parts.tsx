@@ -7,7 +7,6 @@ import { TopBar } from "../../ui/TopBar";
 import { Dock } from "../../ui/Dock";
 import { Icon } from "../../ui/Icon";
 import { Screen, type Theme } from "../../ui/Screen";
-import { StoreIcon } from "../../ui/StoreIcon";
 import { useGroupView } from "./group-view";
 
 interface TabScreenProps {
@@ -43,41 +42,48 @@ export function GroupHeader() {
   return <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={view.details.name} />;
 }
 
-function itemMeta(i18n: ReturnType<typeof useI18n>["i18n"], item: WishlistItem): string {
+function itemChips(i18n: ReturnType<typeof useI18n>["i18n"], item: WishlistItem): string[] {
   const store = storeOf(item.url);
-  return [store ? STORE_NAMES[store] : hostOf(item.url), item.price ? i18n.money(item.price) : null].filter(Boolean).join(", ");
+  return [item.price ? i18n.money(item.price) : null, store ? STORE_NAMES[store] : hostOf(item.url), item.note].filter((chip): chip is string => Boolean(chip));
 }
 
-export function ItemLine({ item, onEdit }: { item: WishlistItem; onEdit?(): void }) {
+export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void }) {
   const { i18n } = useI18n();
-  const meta = itemMeta(i18n, item);
+  const store = storeOf(item.url);
   const body = (
     <>
-      <StoreIcon url={item.url} />
-      <span className="line__main">
-        <span className="line__title">{item.title}</span>
-        {meta && <span className="line__meta block">{meta}</span>}
-        {item.note && <span className="line__meta block">{item.note}</span>}
+      <span className={`gift__tile gift__tile--${store ?? "none"}`} aria-hidden="true">
+        {store ? <img src={`/img/stores/${store}.png`} alt="" /> : <Icon name="gift" size={24} />}
+      </span>
+      <span className="gift__main">
+        <span className="gift__title">{item.title}</span>
+        <span className="gift__chips">
+          {itemChips(i18n, item).map((chip) => (
+            <span key={chip} className="gift__chip">
+              {chip}
+            </span>
+          ))}
+        </span>
       </span>
     </>
   );
   if (onEdit) {
     return (
-      <button type="button" className="line line--button" onClick={onEdit}>
+      <button type="button" className="gift" onClick={onEdit}>
         {body}
-        <Icon name="chevronRight" className="line__end" />
+        <Icon name="chevronRight" className="gift__end" />
       </button>
     );
   }
   if (item.url) {
     return (
-      <a className="line" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${item.title}, ${i18n.t("recipient.open")}`}>
+      <a className="gift" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${item.title}, ${i18n.t("recipient.open")}`}>
         {body}
-        <Icon name="external" className="line__end" />
+        <Icon name="external" className="gift__end" />
       </a>
     );
   }
-  return <div className="line">{body}</div>;
+  return <div className="gift">{body}</div>;
 }
 
 export interface Segment {
@@ -91,18 +97,6 @@ export function ProgressBar({ total, segments, label }: { total: number; segment
       {segments.map((s) => (
         <i key={s.tone} className={`pbar__${s.tone}`} style={{ width: `${total ? (s.value / total) * 100 : 0}%` }} />
       ))}
-    </div>
-  );
-}
-
-export function BigStat({ label, value, total }: { label: string; value: number; total: number }) {
-  const { i18n } = useI18n();
-  return (
-    <div className="pad bigstat">
-      <span className="bigstat__label">{label}</span>
-      <b className="tabular">
-        {value} <small>{i18n.t("group.of", { total })}</small>
-      </b>
     </div>
   );
 }

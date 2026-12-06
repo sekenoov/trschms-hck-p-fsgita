@@ -58,6 +58,7 @@ export interface Wishlist {
   items: WishlistItem[];
   dontGive: string | null;
   sizes: string | null;
+  letter: string | null;
 }
 
 export interface Recipient {

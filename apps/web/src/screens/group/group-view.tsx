@@ -1,12 +1,41 @@
 import { createContext, useContext } from "react";
 import type { GroupDetails, Member, User } from "../../api/types";
+import { PEOPLE_KEYS, personAvatar, type Person, type PersonAvatar } from "../../ui/Avatar";
 
 export class GroupView {
+  private readonly avatars: Map<string, PersonAvatar>;
+
   constructor(
     readonly details: GroupDetails,
     readonly me: User,
     private readonly now = Date.now(),
-  ) {}
+  ) {
+    this.avatars = GroupView.spreadAvatars(details.memberList);
+  }
+
+  private static spreadAvatars(members: Member[]): Map<string, PersonAvatar> {
+    const taken = new Set<PersonAvatar>();
+    const result = new Map<string, PersonAvatar>();
+    for (const m of members) {
+      if (m.avatar && PEOPLE_KEYS.includes(m.avatar as PersonAvatar)) {
+        result.set(m.id, m.avatar as PersonAvatar);
+        taken.add(m.avatar as PersonAvatar);
+      }
+    }
+    for (const m of members) {
+      if (result.has(m.id)) continue;
+      const start = PEOPLE_KEYS.indexOf(personAvatar(m.id));
+      const free = PEOPLE_KEYS.map((_, i) => PEOPLE_KEYS[(start + i) % PEOPLE_KEYS.length]!).find((key) => !taken.has(key));
+      const key = free ?? personAvatar(m.id);
+      result.set(m.id, key);
+      taken.add(key);
+    }
+    return result;
+  }
+
+  person<T extends Person>(p: T): T {
+    return { ...p, avatar: this.avatars.get(p.id) ?? p.avatar };
+  }
 
   get id(): string {
     return this.details.id;
@@ -26,7 +55,11 @@ export class GroupView {
   }
 
   get members(): Member[] {
-    return this.details.memberList;
+    return this.details.memberList.map((m) => this.person(m));
+  }
+
+  get firstName(): string {
+    return this.me.name.trim().split(/\s+/)[0] ?? this.me.name;
   }
 
   get readyCount(): number {

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useMe, useTelegramLink } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
+import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
 
 export type Back = { label: string; to: string } | { label: string; onClick(): void };
@@ -13,8 +14,8 @@ export function ProfileButton() {
   const link = useTelegramLink(Boolean(me) && !linked);
   const nudge = !linked && Boolean(link.data);
   return (
-    <Link to="/profile" className="ibtn" aria-label={i18n.t(nudge ? "group.notifications" : "profile.title")}>
-      <Icon name="user" />
+    <Link to="/profile" className="ibtn ibtn--me" aria-label={i18n.t(nudge ? "group.notifications" : "profile.title")}>
+      {me ? <Avatar person={me} size={40} /> : <Icon name="user" />}
       {nudge && <span className="ibtn__dot" />}
     </Link>
   );

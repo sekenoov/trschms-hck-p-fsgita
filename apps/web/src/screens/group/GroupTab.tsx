@@ -4,7 +4,8 @@ import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, us
 import type { Member, Pair } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../lib/errors";
-import { Avatar, AvatarStack } from "../../ui/Avatar";
+import { AvatarStack, PEOPLE, personAvatar, personImage } from "../../ui/Avatar";
+import { Drift } from "../../ui/Drift";
 import { Button, IconButton, Notice } from "../../ui/controls";
 import { DragSlider } from "../../ui/DragSlider";
 import { Icon } from "../../ui/Icon";
@@ -12,30 +13,33 @@ import { BottomSheet } from "../../ui/BottomSheet";
 import { Toast, useToast } from "../../ui/Toast";
 import { useGroupView } from "./group-view";
 import { InvitePanel } from "./invite";
-import { BigStat, FactLine, GroupHeader, ProgressBar, TabScreen } from "./parts";
+import { FactLine, GroupHeader, ProgressBar, TabScreen } from "./parts";
 import "./group.css";
 
-function sentence(parts: (string | false)[]): string {
-  const text = parts.filter(Boolean).join(", ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function MemberLine({ member }: { member: Member }) {
+function MemberCard({ member }: { member: Member }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const remove = useRemoveMember(view.id);
-  const roles = [member.id === view.me.id && i18n.t("group.you"), member.id === view.members[0]?.id && i18n.t("group.owner")];
-  const meta = sentence([...roles, view.open && i18n.t(member.wishlistReady ? "group.ready" : "group.notReady")]);
+  const key = personAvatar(member.id, member.avatar);
+  const isOwner = member.id === view.members[0]?.id;
+  const sub = view.open ? i18n.t(member.wishlistReady ? "group.ready" : "group.notReady") : isOwner ? i18n.t("group.owner") : "";
   const canRemove = view.isOwner && view.open && member.id !== view.me.id;
   return (
-    <div className="line">
-      <Avatar id={member.id} name={member.name} />
-      <span className="line__main">
-        <span className="line__title">{member.name}</span>
-        {meta && <span className="line__meta block">{meta}</span>}
-      </span>
-      {view.open && member.wishlistReady && <Icon name="check" className="line__end grp__ready" size={20} />}
-      {canRemove && <IconButton icon="close" label={i18n.t("group.remove", { name: member.name })} className="grp__remove" onClick={() => remove.mutate(member.id)} disabled={remove.isPending} />}
+    <div className={`mcard ${PEOPLE[key].light ? "mcard--light" : ""}`} style={{ background: PEOPLE[key].bg }}>
+      <span className="mcard__name">{member.name}</span>
+      {sub && (
+        <span className="mcard__sub">
+          {view.open && member.wishlistReady && <Icon name="check" size={14} />}
+          {sub}
+        </span>
+      )}
+      <img className="mcard__img" src={personImage(key)} alt="" />
+      {member.id === view.me.id && <span className="mcard__badge">{i18n.t("group.you")}</span>}
+      {canRemove && (
+        <button type="button" className="mcard__remove" aria-label={i18n.t("group.remove", { name: member.name })} onClick={() => remove.mutate(member.id)} disabled={remove.isPending}>
+          <Icon name="close" size={16} />
+        </button>
+      )}
     </div>
   );
 }
@@ -45,10 +49,13 @@ function Members() {
   const view = useGroupView();
   return (
     <section className="pad grp__section">
-      <h2 className="grp__h">{i18n.t("group.members")}</h2>
-      <div className="ios-list">
+      <h2 className="grp__h grp__h--row">
+        <span>{i18n.t("group.members")}</span>
+        {view.open && <span className="grp__count">{i18n.t("group.readyCount", { ready: view.readyCount, total: view.members.length })}</span>}
+      </h2>
+      <div className="mgrid">
         {view.members.map((m) => (
-          <MemberLine key={m.id} member={m} />
+          <MemberCard key={m.id} member={m} />
         ))}
       </div>
     </section>
@@ -160,14 +167,10 @@ function Leave() {
 }
 
 function OpenGroup() {
-  const { i18n } = useI18n();
   const view = useGroupView();
   const { toast, show, hide } = useToast();
-  const total = view.members.length;
   return (
     <>
-      <BigStat label={i18n.t("group.readyTitle")} value={view.readyCount} total={total} />
-      <ProgressBar total={total} segments={[{ value: view.readyCount, tone: "spruce" }]} label={`${view.readyCount} / ${total}`} />
       {view.isOwner && <Invite onToast={show} />}
       <Members />
       {view.isOwner && <Exclusions />}
@@ -185,8 +188,11 @@ function OwnerProgress() {
   if (!data) return <div className="grp__progress" />;
   const onTheWay = data.bought - data.received;
   return (
-    <div className="grp__progress">
-      <BigStat label={i18n.t("group.bought")} value={data.bought} total={data.total} />
+    <section className="pad grp__section grp__progress">
+      <h2 className="grp__h grp__h--row">
+        <span>{i18n.t("group.bought")}</span>
+        <span className="grp__count tabular">{i18n.t("group.boughtCount", { bought: data.bought, total: data.total })}</span>
+      </h2>
       <ProgressBar
         total={data.total}
         segments={[
@@ -195,7 +201,7 @@ function OwnerProgress() {
         ]}
         label={i18n.t("group.progressLabel", { received: data.received, bought: data.bought, total: data.total })}
       />
-      <div className="pad pnote">
+      <div className="pnote">
         {data.received > 0 && (
           <span>
             <i className="pbar__spruce" />
@@ -209,7 +215,7 @@ function OwnerProgress() {
           </span>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -264,10 +270,11 @@ function Remind({ onToast }: { onToast: ReturnType<typeof useToast>["show"] }) {
 }
 
 function PairLine({ pair }: { pair: Pair }) {
+  const view = useGroupView();
   if (!pair.giver || !pair.receiver) return null;
   return (
     <div className="line">
-      <AvatarStack people={[pair.giver, pair.receiver]} size={32} />
+      <AvatarStack people={[view.person(pair.giver), view.person(pair.receiver)]} size={32} />
       <span className="line__main">
         <span className="line__title grp__pairnames">
           <span>{pair.giver.name}</span>
@@ -297,22 +304,20 @@ function Pairs() {
 }
 
 function DrawnGroup() {
-  const { i18n } = useI18n();
   const view = useGroupView();
   const { toast, show, hide } = useToast();
   return (
     <>
       {view.isOwner && <OwnerProgress />}
       {view.revealed && <Pairs />}
-      <section className="pad grp__section">
-        <div className="ios-list">
-          <div className="line">
-            <span className="line__main line__title">{i18n.t("group.members")}</span>
-            <AvatarStack people={view.members} max={4} size={30} />
+      <Members />
+      {view.isOwner && !view.revealed && (
+        <section className="pad grp__section">
+          <div className="ios-list">
+            <OpenPairs />
           </div>
-          {view.isOwner && !view.revealed && <OpenPairs />}
-        </div>
-      </section>
+        </section>
+      )}
       <Facts />
       {view.isOwner && !view.revealed && (
         <>
@@ -326,13 +331,20 @@ function DrawnGroup() {
 }
 
 export function GroupTab() {
+  const { i18n } = useI18n();
   const view = useGroupView();
   return (
     <TabScreen theme="midnight" className="grp">
       <div className="grp__glow" aria-hidden="true" />
       <img className="grp__house" src="/img/house.png" alt="" />
       <GroupHeader />
-      {view.open ? <OpenGroup /> : <DrawnGroup />}
+      <div className="pad grp__hero">
+        <h1 className="title-xl">{view.details.name}</h1>
+        <p className="muted">
+          {i18n.t("groups.members", { count: view.members.length })}, {i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}
+        </p>
+      </div>
+      <Drift>{view.open ? <OpenGroup /> : <DrawnGroup />}</Drift>
     </TabScreen>
   );
 }

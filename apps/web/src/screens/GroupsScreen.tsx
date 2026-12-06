@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { useGroups } from "../api/hooks";
+import { useGroups, useMe } from "../api/hooks";
 import type { GroupSummary } from "../api/types";
 import { useI18n } from "../i18n/I18nProvider";
+import { Drift } from "../ui/Drift";
 import { Icon } from "../ui/Icon";
 import { Screen } from "../ui/Screen";
 import { TopBar } from "../ui/TopBar";
@@ -50,37 +51,35 @@ function Actions() {
 
 export function GroupsScreen() {
   const { i18n } = useI18n();
+  const { data: me } = useMe();
   const { data: groups, isLoading } = useGroups();
   const empty = groups?.length === 0;
+  const firstName = me?.name.trim().split(/\s+/)[0] ?? "";
 
   return (
-    <Screen theme="cranberry">
+    <Screen theme="cranberry" snow={0.5}>
       <TopBar />
       <div className="pad groups__head">
-        <h1 className="title-xl">{i18n.t("groups.title")}</h1>
+        <div>
+          <h1 className="title-xl">{i18n.t("home.hello", { name: firstName })}</h1>
+          <p className="muted groups__sub">{i18n.t(empty ? "groups.emptyTitle" : "groups.title")}</p>
+        </div>
         <img className="groups__gift" src="/img/gift.png" alt="" />
       </div>
-      {isLoading && <p className="pad muted">{i18n.t("common.loading")}</p>}
-      {empty && (
-        <div className="pad groups__empty">
-          <p className="title-m">{i18n.t("groups.emptyTitle")}</p>
-          <p className="muted">{i18n.t("groups.empty")}</p>
+      <Drift>
+        <div className="pad">
+          {isLoading && <p className="muted">{i18n.t("common.loading")}</p>}
+          {empty && <p className="groups__empty">{i18n.t("groups.empty")}</p>}
+          {groups && groups.length > 0 && (
+            <div className="groups__list">
+              {groups.map((group) => (
+                <GroupCard key={group.id} group={group} />
+              ))}
+            </div>
+          )}
           <Actions />
         </div>
-      )}
-      {groups && groups.length > 0 && (
-        <>
-          <div className="pad groups__list">
-            {groups.map((group) => (
-              <GroupCard key={group.id} group={group} />
-            ))}
-          </div>
-          <div className="spacer" />
-          <div className="pad">
-            <Actions />
-          </div>
-        </>
-      )}
+      </Drift>
     </Screen>
   );
 }

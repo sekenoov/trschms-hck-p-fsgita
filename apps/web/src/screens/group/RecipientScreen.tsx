@@ -10,7 +10,7 @@ import { PaperSheet } from "../../ui/PaperSheet";
 import { Screen } from "../../ui/Screen";
 import { GlyphIcon } from "../../ui/StoreIcon";
 import { useGroupView } from "./group-view";
-import { ItemLine } from "./parts";
+import { GiftCard } from "./parts";
 import "./group.css";
 import { TopBar } from "../../ui/TopBar";
 
@@ -66,40 +66,50 @@ export function RecipientScreen() {
             <h2 className="title-m">{i18n.t("recipient.wants")}</h2>
             {wishlist.items.length > 0 && <span className="muted">{i18n.t("recipient.ideas", { count: wishlist.items.length })}</span>}
           </div>
-          <div className="pad">
+          <div className="pad stack-v rcp__body">
+            {wishlist.letter && (
+              <div className="letter letter--read">
+                <span className="letter__label">{i18n.t("wishlist.letter")}</span>
+                <p className="letter__text">{wishlist.letter}</p>
+              </div>
+            )}
             {wishlist.items.length === 0 && <p className="muted rcp__empty">{i18n.t("recipient.empty")}</p>}
-            <div className="ios-list">
+            <div className="gifts">
               {wishlist.items.map((item) => (
-                <ItemLine key={item.id} item={item} />
+                <GiftCard key={item.id} item={item} />
               ))}
-              {wishlist.sizes && (
-                <div className="line">
-                  <GlyphIcon icon="tag" />
-                  <span className="line__main">
-                    <span className="line__title">{i18n.t("recipient.sizes")}</span>
-                    <span className="line__meta block">{wishlist.sizes}</span>
-                  </span>
-                </div>
-              )}
-              {wishlist.dontGive && (
-                <div className="line">
-                  <GlyphIcon icon="close" />
-                  <span className="line__main">
-                    <span className="line__title">{i18n.t("recipient.dontGive")}</span>
-                    <span className="line__meta block">{wishlist.dontGive}</span>
-                  </span>
-                </div>
-              )}
-              {data.receivedAt && (
-                <div className="line">
-                  <GlyphIcon icon="check" />
-                  <span className="line__main">
-                    <span className="line__title">{i18n.t("recipient.received")}</span>
-                    {data.thanks && <span className="line__meta block">«{data.thanks}»</span>}
-                  </span>
-                </div>
-              )}
             </div>
+            {(wishlist.sizes || wishlist.dontGive || data.receivedAt) && (
+              <div className="ios-list">
+                {wishlist.sizes && (
+                  <div className="line">
+                    <GlyphIcon icon="tag" />
+                    <span className="line__main">
+                      <span className="line__title">{i18n.t("recipient.sizes")}</span>
+                      <span className="line__meta block">{wishlist.sizes}</span>
+                    </span>
+                  </div>
+                )}
+                {wishlist.dontGive && (
+                  <div className="line">
+                    <GlyphIcon icon="close" />
+                    <span className="line__main">
+                      <span className="line__title">{i18n.t("recipient.dontGive")}</span>
+                      <span className="line__meta block">{wishlist.dontGive}</span>
+                    </span>
+                  </div>
+                )}
+                {data.receivedAt && (
+                  <div className="line">
+                    <GlyphIcon icon="check" />
+                    <span className="line__main">
+                      <span className="line__title">{i18n.t("recipient.received")}</span>
+                      {data.thanks && <span className="line__meta block">«{data.thanks}»</span>}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="spacer" />
           <div className="pad rcp__slider">

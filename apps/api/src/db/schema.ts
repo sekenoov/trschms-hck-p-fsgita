@@ -60,6 +60,7 @@ export const memberships = pgTable(
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     dontGive: text("dont_give"),
     sizes: text("sizes"),
+    letter: text("letter"),
     joinedAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.groupId, t.userId] })],

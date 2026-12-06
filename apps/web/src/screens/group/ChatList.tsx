@@ -60,7 +60,7 @@ export function ChatList() {
         <div className="chats__list">
           <ChatRow to="santa" avatar={<SantaAvatar value={santa.data?.santaAvatar ?? "moroz"} size={56} />} title={i18n.t("chat.santa")} role={i18n.t("chat.santaSub")} summary={chats.data?.santa} />
           {receiver && (
-            <ChatRow to="recipient" avatar={<Avatar id={receiver.id} name={receiver.name} size={56} />} title={receiver.name} role={i18n.t("chat.recipientSub")} summary={chats.data?.recipient} />
+            <ChatRow to="recipient" avatar={<Avatar person={view.person(receiver)} size={56} />} title={receiver.name} role={i18n.t("chat.recipientSub")} summary={chats.data?.recipient} />
           )}
         </div>
       ) : (

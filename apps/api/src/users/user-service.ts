@@ -3,7 +3,7 @@ import type { PasswordHasher } from "../auth/password-hasher.js";
 import type { Database } from "../db/client.js";
 import { assignments, groups, memberships, users } from "../db/schema.js";
 import { AppError } from "../http/app-error.js";
-import type { SantaAvatar } from "./santa-avatars.js";
+import type { PeopleAvatar, SantaAvatar } from "./santa-avatars.js";
 
 export interface PublicUser {
   id: string;
@@ -18,6 +18,7 @@ export interface PublicUser {
 export interface ProfilePatch {
   name?: string;
   santaAvatar?: SantaAvatar;
+  avatar?: PeopleAvatar;
   locale?: "ru" | "kk" | "en";
 }
 

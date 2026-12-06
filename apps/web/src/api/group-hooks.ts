@@ -41,7 +41,7 @@ export const useUpdateItem = (id: string) =>
 export const useRemoveItem = (id: string) => useWishlistMutation(id, (itemId: string) => api.delete(`/groups/${id}/wishlist/${itemId}`));
 
 export const usePreferences = (id: string) =>
-  useWishlistMutation(id, (prefs: Partial<Pick<Wishlist, "dontGive" | "sizes">>) => api.put(`/groups/${id}/preferences`, prefs));
+  useWishlistMutation(id, (prefs: Partial<Pick<Wishlist, "dontGive" | "sizes" | "letter">>) => api.put(`/groups/${id}/preferences`, prefs));
 
 export function useRecipient(id: string, enabled: boolean) {
   return useQuery({ queryKey: groupKeys.recipient(id), queryFn: () => api.get<Recipient>(`/groups/${id}/recipient`), enabled, refetchInterval: POLL * 5 });

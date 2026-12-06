@@ -81,6 +81,8 @@ describe("auth", () => {
     const patched = await me.call("PATCH", "/me", { santaAvatar: "mitten" });
     expect(patched.raw).toContain("mitten");
     expect((await me.call("PATCH", "/me", { santaAvatar: "https://evil.example/me.jpg" })).status).toBe(400);
+    expect((await me.call("PATCH", "/me", { avatar: "irbis" })).body.user.avatar).toBe("irbis");
+    expect((await me.call("PATCH", "/me", { avatar: "https://evil.example/me.jpg" })).status).toBe(400);
   });
 });
 
@@ -132,7 +134,7 @@ describe("exchange", () => {
     const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota", "Erlan", "Dana"]);
     for (const m of members) {
       await m.call("POST", `/groups/${group.id}/wishlist`, { title: `Подарок для ${m.user!.name}`, url: "https://kaspi.kz/shop/p/1", price: 7490 });
-      await m.call("PUT", `/groups/${group.id}/preferences`, { dontGive: "свечи", sizes: "M" });
+      await m.call("PUT", `/groups/${group.id}/preferences`, { dontGive: "свечи", sizes: "M", letter: "Дорогой Санта, люблю чай" });
     }
     expect((await owner.call("POST", `/groups/${group.id}/draw`)).body.participants).toBe(5);
     expect(t.notifier.sent.at(-1)?.event.kind).toBe("draw_done");
@@ -144,6 +146,7 @@ describe("exchange", () => {
       expect(r.body.receiver.id).not.toBe(m.id);
       expect(r.body.wishlist.items[0].title).toBe(`Подарок для ${r.body.receiver.name}`);
       expect(r.body.wishlist.dontGive).toBe("свечи");
+      expect(r.body.wishlist.letter).toBe("Дорогой Санта, люблю чай");
       pairs.set(m.id, r.body.receiver.id);
     }
     expect(new Set(pairs.values()).size).toBe(5);

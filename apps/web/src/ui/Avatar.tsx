@@ -1,10 +1,17 @@
-const PALETTE = [
-  ["#a3202b", "#f0eee9"],
-  ["#2f5a44", "#f0eee9"],
-  ["#f2c14e", "#2a1d02"],
-  ["#f0eee9", "#1f3a2b"],
-  ["#21409a", "#f0eee9"],
-] as const;
+export const PEOPLE = {
+  irbis: { bg: "#2f563e", light: false },
+  bear: { bg: "#90131f", light: false },
+  penguin: { bg: "#173692", light: false },
+  deer: { bg: "#fabe41", light: true },
+  fox: { bg: "#c3dbe7", light: true },
+  owl: { bg: "#6d4133", light: false },
+  snowman: { bg: "#1b3925", light: false },
+  bunny: { bg: "#c34750", light: false },
+} as const;
+
+export type PersonAvatar = keyof typeof PEOPLE;
+
+export const PEOPLE_KEYS = Object.keys(PEOPLE) as PersonAvatar[];
 
 function hash(value: string): number {
   let h = 0;
@@ -12,42 +19,36 @@ function hash(value: string): number {
   return h;
 }
 
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+export function personAvatar(id: string, avatar?: string | null): PersonAvatar {
+  return avatar && avatar in PEOPLE ? (avatar as PersonAvatar) : PEOPLE_KEYS[hash(id) % PEOPLE_KEYS.length]!;
 }
 
-interface AvatarProps {
+export const personImage = (key: PersonAvatar) => `/img/people/${key}.jpg`;
+
+export interface Person {
   id: string;
   name: string;
-  size?: number;
-  image?: string | null;
+  avatar?: string | null;
 }
 
-export function Avatar({ id, name, size = 40, image }: AvatarProps) {
-  const [bg, fg] = PALETTE[hash(id) % PALETTE.length]!;
+export function Avatar({ person, size = 40 }: { person: Person; size?: number }) {
+  const key = personAvatar(person.id, person.avatar);
   return (
     <span
       className="avatar"
-      style={{ width: size, height: size, background: image ? `center/cover url(${image})` : bg, color: fg, fontSize: size * 0.36 }}
+      style={{ width: size, height: size, background: `${PEOPLE[key].bg} center/cover url(${personImage(key)})` }}
       aria-hidden="true"
-    >
-      {image ? null : initials(name)}
-    </span>
+    />
   );
 }
 
-export function AvatarStack({ people, max = 4, size = 28 }: { people: { id: string; name: string }[]; max?: number; size?: number }) {
+export function AvatarStack({ people, max = 4, size = 28 }: { people: Person[]; max?: number; size?: number }) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
   return (
     <span className="stack">
       {shown.map((p) => (
-        <Avatar key={p.id} id={p.id} name={p.name} size={size} />
+        <Avatar key={p.id} person={p} size={size} />
       ))}
       {rest > 0 && (
         <span className="avatar avatar--more" style={{ width: size, height: size, fontSize: size * 0.36 }}>

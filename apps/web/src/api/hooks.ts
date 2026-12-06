@@ -66,7 +66,7 @@ export function useSignOut() {
 export function useUpdateMe() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (patch: Partial<Pick<User, "name" | "santaAvatar" | "locale">>) => api.patch<{ user: User }>("/me", patch),
+    mutationFn: (patch: Partial<Pick<User, "name" | "santaAvatar" | "avatar" | "locale">>) => api.patch<{ user: User }>("/me", patch),
     onSuccess: ({ user }) => client.setQueryData(keys.me, user),
   });
 }

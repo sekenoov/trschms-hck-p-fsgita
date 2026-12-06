@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDeleteMe, useMe, useSignOut, useUpdateMe } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
-import { SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
+import { PEOPLE_KEYS, personAvatar, personImage, SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
 import { errorText } from "../lib/errors";
 import { useNavigate } from "react-router-dom";
 import { Button, Field, Notice } from "../ui/controls";
@@ -40,6 +40,25 @@ export function ProfileScreen() {
         <div className="field">
           <span className="field__label">{i18n.t("profile.language")}</span>
           <LanguageSwitch persist />
+        </div>
+      </section>
+
+      <section className="pad profile__section">
+        <h2 className="title-m">{i18n.t("profile.avatar")}</h2>
+        <p className="muted profile__hint">{i18n.t("profile.avatarHint")}</p>
+        <div className="profile__people" role="radiogroup" aria-label={i18n.t("profile.avatar")}>
+          {PEOPLE_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={personAvatar(me.id, me.avatar) === key}
+              aria-label={i18n.t(`people.${key}`)}
+              className="profile__person"
+              style={{ backgroundImage: `url(${personImage(key)})` }}
+              onClick={() => update.mutate({ avatar: key })}
+            />
+          ))}
         </div>
       </section>
 

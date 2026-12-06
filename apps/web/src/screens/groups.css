@@ -15,6 +15,11 @@
   pointer-events: none;
 }
 
+.groups__sub {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
 .groups__list {
   margin-top: 16px;
   display: flex;
@@ -23,15 +28,9 @@
 }
 
 .groups__empty {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.groups__empty .muted {
-  font-size: 16px;
-  line-height: 22px;
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 24px;
   max-width: 320px;
 }
 
@@ -46,7 +45,7 @@
   padding: 16px;
   border-radius: var(--r-lg);
   background: var(--card);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 18px rgba(31, 23, 18, 0.08);
   transition: transform 0.12s var(--ease-out), border-color 0.15s var(--ease-out);
 }
 

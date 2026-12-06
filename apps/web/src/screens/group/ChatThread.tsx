@@ -196,7 +196,7 @@ export function ChatThread() {
           <b>{title}</b>
           <span>{i18n.t(chatWith === "santa" ? "chat.santaSub" : "chat.recipientSub")}</span>
         </div>
-        {chatWith === "santa" ? <SantaAvatar value={santa.data?.santaAvatar ?? "moroz"} size={40} /> : receiver && <Avatar id={receiver.id} name={receiver.name} size={40} />}
+        {chatWith === "santa" ? <SantaAvatar value={santa.data?.santaAvatar ?? "moroz"} size={40} /> : receiver && <Avatar person={view.person(receiver)} size={40} />}
       </header>
       {chatWith === "santa" && <SantaStatus />}
       <Feed messages={messages.data ?? []} service={service} />

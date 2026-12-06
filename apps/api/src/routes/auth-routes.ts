@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { Container } from "../container.js";
 import { AppError } from "../http/app-error.js";
-import { SANTA_AVATARS } from "../users/santa-avatars.js";
+import { PEOPLE_AVATARS, SANTA_AVATARS } from "../users/santa-avatars.js";
 
 const credentials = z.object({
   email: z.string().trim().email().max(200),
@@ -14,6 +14,7 @@ const registration = credentials.extend({ name: z.string().trim().min(1).max(60)
 const profilePatch = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   santaAvatar: z.enum(SANTA_AVATARS).optional(),
+  avatar: z.enum(PEOPLE_AVATARS).optional(),
   locale: z.enum(["ru", "kk", "en"]).optional(),
 });
 

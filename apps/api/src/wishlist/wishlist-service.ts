@@ -16,6 +16,7 @@ export interface ItemInput {
 export interface Preferences {
   dontGive?: string | null;
   sizes?: string | null;
+  letter?: string | null;
 }
 
 export class WishlistService {
@@ -36,13 +37,14 @@ export class WishlistService {
       .where(and(eq(wishlistItems.groupId, groupId), eq(wishlistItems.userId, ownerId)))
       .orderBy(asc(wishlistItems.createdAt));
     const [prefs] = await this.db
-      .select({ dontGive: memberships.dontGive, sizes: memberships.sizes })
+      .select({ dontGive: memberships.dontGive, sizes: memberships.sizes, letter: memberships.letter })
       .from(memberships)
       .where(and(eq(memberships.groupId, groupId), eq(memberships.userId, ownerId)));
     return {
       items: items.map(({ groupId: _g, userId: _u, ...item }) => item),
       dontGive: prefs?.dontGive ?? null,
       sizes: prefs?.sizes ?? null,
+      letter: prefs?.letter ?? null,
     };
   }
 

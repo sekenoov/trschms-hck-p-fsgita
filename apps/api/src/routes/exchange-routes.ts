@@ -18,6 +18,7 @@ const item = z.object({
 const preferences = z.object({
   dontGive: z.string().trim().max(500).nullish(),
   sizes: z.string().trim().max(200).nullish(),
+  letter: z.string().trim().max(600).nullish(),
 });
 
 const bought = z.object({ bought: z.boolean() });

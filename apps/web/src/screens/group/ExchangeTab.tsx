@@ -6,7 +6,8 @@ import { useI18n } from "../../i18n/I18nProvider";
 import type { MessageKey } from "../../i18n/messages/ru";
 import type { Translator } from "../../i18n/translator";
 import { errorText } from "../../lib/errors";
-import { AvatarStack } from "../../ui/Avatar";
+import { Avatar, AvatarStack } from "../../ui/Avatar";
+import { Drift } from "../../ui/Drift";
 import { Button, Notice } from "../../ui/controls";
 import { Countdown } from "../../ui/Countdown";
 import { Icon } from "../../ui/Icon";
@@ -33,25 +34,27 @@ function ExchangeLayout({ title, moment, stage, children }: LayoutProps) {
     <TabScreen theme="spruce" snow={1}>
       <Stage>
         <GroupHeader />
-        <h1 className="pad title-xl xch__title">{title}</h1>
         <div className="xch__stage">{stage ?? <img className="xch__hat" src="/img/hat.png" alt={i18n.t("exchange.hat")} />}</div>
-        <div className="pad xch__count">
-          <p className="xch__when">
-            <Icon name="calendar" size={18} />
-            <span>{i18n.t(moment.label, { date: i18n.moment(moment.at) })}</span>
-          </p>
-          {moment.live && <Countdown to={moment.at} />}
-        </div>
-        <div className="pad xch__group">
-          <AvatarStack people={view.members} max={3} />
-          <span className="xch__group-text">
-            <b>{view.details.name}</b>
-            <span>
-              {i18n.t("groups.members", { count: view.members.length })}, {i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}
-            </span>
-          </span>
-        </div>
-        <div className="pad stack-v xch__actions">{children}</div>
+        <Drift>
+          <div className="pad stack-v xch__body">
+            <h1 className="hello">{title}</h1>
+            <p className="xch__when">
+              <Icon name="calendar" size={18} />
+              <span>{i18n.t(moment.label, { date: i18n.moment(moment.at) })}</span>
+            </p>
+            {moment.live && <Countdown to={moment.at} />}
+            <div className="xch__group">
+              <AvatarStack people={view.members} max={4} size={32} />
+              <span className="xch__group-text">
+                <b>{view.details.name}</b>
+                <span>
+                  {i18n.t("groups.members", { count: view.members.length })}, {i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}
+                </span>
+              </span>
+            </div>
+            <div className="stack-v xch__actions">{children}</div>
+          </div>
+        </Drift>
       </Stage>
     </TabScreen>
   );
@@ -96,24 +99,27 @@ function OpenExchange() {
   const { toast, show, hide } = useToast();
   const [inviting, setInviting] = useState(false);
   const late = passed(view.details.drawAt);
-  const tooFew = view.members.length < 3;
+  const missing = Math.max(0, 3 - view.members.length);
+  const hello = late ? (view.isOwner ? "hello.lateOwner" : "hello.waitOwner") : view.isOwner ? (missing ? "hello.invite" : "hello.ready") : "hello.inGame";
 
   return (
-    <ExchangeLayout
-      title={i18n.t(late ? (view.isOwner ? "exchange.title.late" : "exchange.title.waitOwner") : "exchange.title.open")}
-      moment={{ at: view.details.drawAt, label: late ? "exchange.drawWas" : "exchange.toDraw", live: !late }}
-    >
+    <ExchangeLayout title={i18n.t(hello, { name: view.firstName })} moment={{ at: view.details.drawAt, label: late ? "exchange.drawWas" : "exchange.toDraw", live: !late }}>
       {view.isOwner ? (
         <>
           {draw.error && <Notice>{drawErrorText(i18n, view, draw.error)}</Notice>}
-          {tooFew && <p className="xch__hint">{i18n.t("exchange.needMore", { count: view.members.length })}</p>}
-          <Button variant="soft" icon="share" onClick={() => setInviting(true)}>
+          <Button variant={missing ? "primary" : "soft"} icon="share" onClick={() => setInviting(true)}>
             {i18n.t("exchange.invite")}
           </Button>
           <BottomSheet open={inviting} title={i18n.t("exchange.invite")} onClose={() => setInviting(false)}>
             <InvitePanel onToast={show} onDone={() => setInviting(false)} />
           </BottomSheet>
-          <StageSlider label={i18n.t("exchange.runDraw")} knob={<Icon name="slip" size={24} />} momentary disabled={draw.isPending || tooFew} onComplete={() => draw.mutate()} />
+          <StageSlider
+            label={missing ? i18n.t("exchange.needMore", { count: missing }) : i18n.t("exchange.runDraw")}
+            knob={<Icon name="slip" size={24} />}
+            momentary
+            disabled={draw.isPending || missing > 0}
+            onComplete={() => draw.mutate()}
+          />
         </>
       ) : (
         <MemberWaiting />
@@ -176,7 +182,7 @@ function DrawnExchange() {
 
   return (
     <ExchangeLayout
-      title={i18n.t(exchangeDay ? "exchange.title.day" : pulled ? "exchange.title.prepare" : "exchange.title.pull")}
+      title={i18n.t(exchangeDay ? "hello.day" : pulled ? "hello.santa" : "hello.pull", { name: view.firstName })}
       moment={{ at: view.details.exchangeAt, label: exchangeDay ? "exchange.exchangeWas" : "exchange.toExchange", live: !exchangeDay }}
     >
       {!view.myWishlistReady && (
@@ -219,10 +225,25 @@ function RevealedExchange() {
 
   return (
     <ExchangeLayout
-      title={i18n.t("exchange.title.revealed")}
+      title={i18n.t("hello.revealed", { name: view.firstName })}
       moment={{ at: view.details.exchangeAt, label: "exchange.exchangeWas", live: false }}
       stage={santa && <PaperSheet className="xch__sheet" label={i18n.t("exchange.yourSanta")} name={santa.name} />}
     >
+      {santa && (
+        <div className="pair">
+          <span className="pair__who">
+            <Avatar person={view.person(santa)} size={64} />
+            <span>{santa.name}</span>
+          </span>
+          <span className="pair__gift">
+            <Icon name="gift" size={22} />
+          </span>
+          <span className="pair__who">
+            <Avatar person={view.person(view.me)} size={64} />
+            <span>{i18n.t("group.you")}</span>
+          </span>
+        </div>
+      )}
       <Link to={view.path("group")} className="btn btn--soft">
         <Icon name="users" size={20} />
         <span>{i18n.t("exchange.allPairs")}</span>
