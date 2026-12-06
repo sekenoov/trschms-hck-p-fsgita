@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAddItem, usePreferences, useRemoveItem, useUpdateItem, useWishlist, type ItemInput } from "../../api/group-hooks";
 import type { WishlistItem } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
+import type { MessageKey } from "../../i18n/messages/ru";
 import { errorText } from "../../lib/errors";
 import { parseUrl, storeOf } from "../../lib/stores";
 import { BottomSheet } from "../../ui/BottomSheet";
@@ -21,7 +22,9 @@ interface Draft {
   note: string;
 }
 
-type Sheet = { kind: "gift"; draft: Draft } | { kind: "letter" } | { kind: "hints" } | null;
+type Hint = "sizes" | "dontGive";
+
+type Sheet = { kind: "gift"; draft: Draft } | { kind: "letter" } | { kind: "hint"; field: Hint } | null;
 
 const emptyDraft: Draft = { title: "", url: "", price: "", note: "" };
 
@@ -128,21 +131,25 @@ function LetterForm({ value, onDone }: FormProps & { value: string | null }) {
   );
 }
 
-function HintsForm({ sizes, dontGive, onDone }: FormProps & { sizes: string | null; dontGive: string | null }) {
+const HINT_TEXT: Record<Hint, { label: MessageKey; placeholder: MessageKey }> = {
+  sizes: { label: "wishlist.sizes", placeholder: "wishlist.sizesPlaceholder" },
+  dontGive: { label: "wishlist.dontGive", placeholder: "wishlist.dontGivePlaceholder" },
+};
+
+function HintForm({ field, value, onDone }: FormProps & { field: Hint; value: string | null }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const save = usePreferences(view.id);
-  const [form, setForm] = useState({ sizes: sizes ?? "", dontGive: dontGive ?? "" });
+  const [text, setText] = useState(value ?? "");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    save.mutate({ sizes: form.sizes.trim() || null, dontGive: form.dontGive.trim() || null }, { onSuccess: () => onDone({ title: i18n.t("wishlist.hintsSaved") }) });
+    save.mutate({ [field]: text.trim() || null }, { onSuccess: () => onDone({ title: i18n.t("wishlist.hintsSaved") }) });
   };
 
   return (
     <form className="stack-v" onSubmit={submit}>
-      <Field label={i18n.t("wishlist.sizes")} placeholder={i18n.t("wishlist.sizesPlaceholder")} value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} maxLength={200} />
-      <Field label={i18n.t("wishlist.dontGive")} placeholder={i18n.t("wishlist.dontGivePlaceholder")} value={form.dontGive} onChange={(e) => setForm({ ...form, dontGive: e.target.value })} maxLength={500} />
+      <Field label={i18n.t(HINT_TEXT[field].label)} placeholder={i18n.t(HINT_TEXT[field].placeholder)} value={text} onChange={(e) => setText(e.target.value)} maxLength={field === "sizes" ? 200 : 500} />
       {save.error && <Notice>{errorText(i18n, save.error)}</Notice>}
       <Button type="submit" busy={save.isPending}>
         {i18n.t("common.save")}
@@ -225,8 +232,9 @@ export function WishlistTab() {
             <section>
               <h2 className="drift-h">{i18n.t("wishlist.hints")}</h2>
               <div className="ios-list">
-                <HintRow label={i18n.t("wishlist.sizes")} value={data.sizes} onOpen={() => setSheet({ kind: "hints" })} />
-                <HintRow label={i18n.t("wishlist.dontGive")} value={data.dontGive} onOpen={() => setSheet({ kind: "hints" })} />
+                {(["sizes", "dontGive"] as const).map((field) => (
+                  <HintRow key={field} label={i18n.t(HINT_TEXT[field].label)} value={data[field]} onOpen={() => setSheet({ kind: "hint", field })} />
+                ))}
               </div>
             </section>
           </div>
@@ -236,8 +244,8 @@ export function WishlistTab() {
           <BottomSheet open={sheet?.kind === "letter"} title={i18n.t("wishlist.letter")} onClose={close}>
             <LetterForm value={data.letter} onDone={done} />
           </BottomSheet>
-          <BottomSheet open={sheet?.kind === "hints"} title={i18n.t("wishlist.hints")} onClose={close}>
-            <HintsForm sizes={data.sizes} dontGive={data.dontGive} onDone={done} />
+          <BottomSheet open={sheet?.kind === "hint"} title={sheet?.kind === "hint" ? i18n.t(HINT_TEXT[sheet.field].label) : ""} onClose={close}>
+            {sheet?.kind === "hint" && <HintForm key={sheet.field} field={sheet.field} value={data[sheet.field]} onDone={done} />}
           </BottomSheet>
         </Drift>
       )}

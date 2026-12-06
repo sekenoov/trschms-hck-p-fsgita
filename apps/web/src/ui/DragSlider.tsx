@@ -99,7 +99,12 @@ export function DragSlider({ label, knob, on = false, momentary = false, onProgr
     >
       <div className="slider__fill" />
       <div className="slider__label" aria-hidden="true">
-        {label}
+        <span>{label}</span>
+        <span className="slider__hint">
+          <i />
+          <i />
+          <i />
+        </span>
       </div>
       {doneFace && <div className="slider__done">{doneFace}</div>}
       <div

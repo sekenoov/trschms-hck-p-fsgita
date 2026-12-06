@@ -412,7 +412,6 @@
 
 .pbar i {
   height: 100%;
-  transition: width 0.4s var(--ease-out);
 }
 
 .pbar__spruce {
@@ -806,9 +805,7 @@
 .feed__service {
   align-self: center;
   font-size: 13px;
-  background: rgba(10, 20, 14, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(10, 20, 14, 0.7);
 }
 
 .feed__pill {

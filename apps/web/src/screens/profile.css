@@ -61,3 +61,18 @@
 .profile__person[aria-checked="true"] {
   box-shadow: 0 0 0 3px var(--gold);
 }
+
+.profile__hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.profile__hero .title-xl {
+  overflow-wrap: anywhere;
+}
+
+.drift .profile__section:first-child {
+  margin-top: 16px;
+}

@@ -51,7 +51,7 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
   };
 
   return (
-    <form className="pad stack-v" style={{ marginTop: 24 }} onSubmit={submit}>
+    <form className="pad stack-v drift-form" onSubmit={submit}>
       <Field label={i18n.t("create.name")} placeholder={i18n.t("create.namePlaceholder")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={80} />
       <Field
         label={i18n.t("create.budget")}
