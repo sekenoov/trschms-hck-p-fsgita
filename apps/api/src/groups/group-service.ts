@@ -66,6 +66,11 @@ export class GroupService {
     return this.view(updated!, userId);
   }
 
+  async remove(groupId: string, userId: string): Promise<void> {
+    await this.access.owner(groupId, userId);
+    await this.db.delete(groups).where(eq(groups.id, groupId));
+  }
+
   async remindWishlists(groupId: string, userId: string) {
     const group = await this.access.owner(groupId, userId);
     GroupAccess.expectStatus(group, "open");

@@ -233,6 +233,19 @@ describe("exchange", () => {
     expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "never" })).status).toBe(409);
   });
 
+  it("lets only the organizer delete the group with everything in it", async () => {
+    const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota"]);
+    const member = members[1]!;
+    await member.call("POST", `/groups/${group.id}/wishlist`, { title: "Кружка", price: 5000 });
+    await owner.call("POST", `/groups/${group.id}/draw`);
+    await owner.call("POST", `/groups/${group.id}/reveal`);
+    expect((await member.call("DELETE", `/groups/${group.id}`)).status).toBe(403);
+    expect((await owner.call("DELETE", `/groups/${group.id}`)).status).toBe(204);
+    expect((await member.call("GET", `/groups/${group.id}`)).status).toBe(404);
+    expect((await member.call("GET", "/groups")).body.groups).toHaveLength(0);
+    expect((await owner.call("GET", "/notifications")).body.items.every((n: { groupId: string }) => n.groupId !== group.id)).toBe(true);
+  });
+
   it("lets the organizer cancel a draw and run it again", async () => {
     const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota"]);
     const member = members[1]!;
