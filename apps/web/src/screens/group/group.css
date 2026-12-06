@@ -788,11 +788,6 @@
   max-width: 280px;
 }
 
-.screen.thread,
-.screen.chats {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%23f0eee9' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 14v28M18 21l24 14M18 35l24-14M30 14l-4 4M30 14l4 4M30 42l-4-4M30 42l4-4'/%3E%3Crect x='112' y='22' width='30' height='24' rx='3'/%3E%3Cpath d='M112 32h30M127 22v24M127 22c-4-8-12-6-10 0M127 22c4-8 12-6 10 0'/%3E%3Ccircle cx='60' cy='120' r='14'/%3E%3Cpath d='M56 104h8v4h-8zM60 100v4'/%3E%3Cpath d='M140 104l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Cpath d='M98 150c0-10 6-16 14-16s14 6 14 16v12h-28z M98 162h28'/%3E%3C/svg%3E") 0 0 / 180px 180px, var(--bg);
-}
-
 .screen.thread {
   height: 100dvh;
   min-height: 0;

@@ -2,6 +2,8 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geologica", system-ui, sans-serif;
   --font-display: "Geologica", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --badge: #e5383b;
+  --pattern-on-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%23f0eee9' stroke-opacity='.07' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 14v28M18 21l24 14M18 35l24-14M30 14l-4 4M30 14l4 4M30 42l-4-4M30 42l4-4'/%3E%3Crect x='112' y='22' width='30' height='24' rx='3'/%3E%3Cpath d='M112 32h30M127 22v24M127 22c-4-8-12-6-10 0M127 22c4-8 12-6 10 0'/%3E%3Ccircle cx='60' cy='120' r='14'/%3E%3Cpath d='M56 104h8v4h-8zM60 100v4'/%3E%3Cpath d='M140 104l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Cpath d='M98 150c0-10 6-16 14-16s14 6 14 16v12h-28z M98 162h28'/%3E%3C/svg%3E");
+  --pattern-on-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none' stroke='%2316170f' stroke-opacity='.055' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 14v28M18 21l24 14M18 35l24-14M30 14l-4 4M30 14l4 4M30 42l-4-4M30 42l4-4'/%3E%3Crect x='112' y='22' width='30' height='24' rx='3'/%3E%3Cpath d='M112 32h30M127 22v24M127 22c-4-8-12-6-10 0M127 22c4-8 12-6 10 0'/%3E%3Ccircle cx='60' cy='120' r='14'/%3E%3Cpath d='M56 104h8v4h-8zM60 100v4'/%3E%3Cpath d='M140 104l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Cpath d='M98 150c0-10 6-16 14-16s14 6 14 16v12h-28z M98 162h28'/%3E%3C/svg%3E");
   --spruce: #1f3a2b;
   --spruce-2: #2f5a44;
   --night: #13241a;
@@ -25,6 +27,7 @@
 }
 
 .theme-spruce {
+  --pattern: var(--pattern-on-dark);
   --surface: rgba(240, 238, 233, 0.08);
   --separator: rgba(240, 238, 233, 0.12);
   --text-3: rgba(240, 238, 233, 0.45);
@@ -45,6 +48,7 @@
 }
 
 .theme-cranberry {
+  --pattern: var(--pattern-on-dark);
   --surface: rgba(20, 0, 4, 0.18);
   --separator: rgba(240, 238, 233, 0.16);
   --text-3: rgba(240, 238, 233, 0.5);
@@ -65,6 +69,7 @@
 }
 
 .theme-cloud {
+  --pattern: var(--pattern-on-light);
   --surface: #ffffff;
   --separator: rgba(60, 60, 67, 0.14);
   --text-3: rgba(60, 60, 67, 0.45);
@@ -85,6 +90,7 @@
 }
 
 .theme-frost {
+  --pattern: var(--pattern-on-light);
   --surface: #ffffff;
   --separator: rgba(60, 60, 67, 0.14);
   --text-3: rgba(60, 60, 67, 0.45);
@@ -105,6 +111,7 @@
 }
 
 .theme-night {
+  --pattern: var(--pattern-on-dark);
   --surface: rgba(240, 238, 233, 0.06);
   --separator: rgba(240, 238, 233, 0.1);
   --text-3: rgba(240, 238, 233, 0.4);
