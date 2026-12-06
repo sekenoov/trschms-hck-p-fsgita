@@ -164,3 +164,23 @@ export function useMarkNotificationsRead() {
     onSuccess: () => client.invalidateQueries({ queryKey: keys.notifications }),
   });
 }
+
+export interface TelegramLoginStart {
+  token: string;
+  code: string;
+  url: string;
+  expiresAt: string;
+}
+
+export function useTelegramWebLogin() {
+  const client = useQueryClient();
+  const start = useMutation({ mutationFn: () => api.post<TelegramLoginStart>("/auth/telegram/start") });
+  const poll = async (token: string): Promise<boolean> => {
+    const result = await api.post<{ status: "pending" } | ({ status: "done" } & AuthResult)>("/auth/telegram/poll", { token });
+    if (result.status !== "done") return false;
+    api.tokens.set(result.token);
+    client.setQueryData(keys.me, result.user);
+    return true;
+  };
+  return { start, poll };
+}

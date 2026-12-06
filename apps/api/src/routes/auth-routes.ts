@@ -9,6 +9,7 @@ const credentials = z.object({
   password: z.string().min(8).max(200),
 });
 
+const loginPoll = z.object({ token: z.string().min(1).max(100) });
 const miniApp = z.object({ initData: z.string().min(1).max(4096) });
 
 const registration = credentials.extend({ name: z.string().trim().min(1).max(60) });
@@ -42,6 +43,20 @@ export function authRoutes(app: FastifyInstance, c: Container): void {
     const user = await c.users.upsertTelegram(telegramUser.id, telegramUser.name, telegramUser.locale);
     const token = await c.auth.signIn(reply, user.id);
     return { user, token };
+  });
+
+  app.post("/auth/telegram/start", async () => {
+    if (!c.telegramLogin) throw AppError.notFound("TELEGRAM_OFF");
+    return c.telegramLogin.start();
+  });
+
+  app.post("/auth/telegram/poll", async (request, reply) => {
+    if (!c.telegramLogin) throw AppError.notFound("TELEGRAM_OFF");
+    const confirmed = await c.telegramLogin.take(loginPoll.parse(request.body).token);
+    if (!confirmed) return { status: "pending" };
+    const user = await c.users.upsertTelegram(confirmed.telegramId, confirmed.name, confirmed.locale);
+    const token = await c.auth.signIn(reply, user.id);
+    return { status: "done", user, token };
   });
 
   app.post("/auth/logout", async (request, reply) => {

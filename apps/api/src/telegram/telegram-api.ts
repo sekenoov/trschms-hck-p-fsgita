@@ -1,6 +1,15 @@
 export interface TelegramUser {
   id: number;
+  first_name?: string;
+  last_name?: string;
   language_code?: string;
+}
+
+export interface CallbackQuery {
+  id: string;
+  from: TelegramUser;
+  data?: string;
+  message?: { message_id: number; chat: { id: number } };
 }
 
 export interface TelegramUpdate {
@@ -10,9 +19,10 @@ export interface TelegramUpdate {
     from?: TelegramUser;
     chat: { id: number; type: string };
   };
+  callback_query?: CallbackQuery;
 }
 
-export type Button = { text: string; url: string } | { text: string; web_app: { url: string } };
+export type Button = { text: string; url: string } | { text: string; web_app: { url: string } } | { text: string; callback_data: string };
 
 type Fetch = typeof fetch;
 
@@ -41,11 +51,19 @@ export class TelegramApi {
   }
 
   getUpdates(offset: number, timeout: number, signal?: AbortSignal): Promise<TelegramUpdate[]> {
-    return this.call("getUpdates", { offset, timeout, allowed_updates: ["message"] }, signal);
+    return this.call("getUpdates", { offset, timeout, allowed_updates: ["message", "callback_query"] }, signal);
   }
 
   async setMenuButton(text: string, url: string): Promise<void> {
     await this.call("setChatMenuButton", { menu_button: { type: "web_app", text, web_app: { url } } });
+  }
+
+  async answerCallback(id: string, text: string): Promise<void> {
+    await this.call("answerCallbackQuery", { callback_query_id: id, text });
+  }
+
+  async editMessage(chatId: number, messageId: number, text: string): Promise<void> {
+    await this.call("editMessageText", { chat_id: chatId, message_id: messageId, text, parse_mode: "HTML" });
   }
 
   async sendMessage(chatId: number, text: string, button?: Button): Promise<void> {

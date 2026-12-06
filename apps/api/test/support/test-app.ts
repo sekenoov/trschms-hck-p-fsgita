@@ -10,6 +10,7 @@ import type { Database } from "../../src/db/client.js";
 import * as schema from "../../src/db/schema.js";
 import { RecordingNotifier } from "../../src/notifications/notifier.js";
 import { TelegramInitData } from "../../src/telegram/init-data.js";
+import { TelegramLogin } from "../../src/telegram/telegram-login.js";
 
 export const TEST_BOT_TOKEN = "123456:test-token";
 
@@ -42,7 +43,7 @@ export async function createTestApp(url: string): Promise<TestApp> {
   const pool = new pg.Pool({ connectionString: url });
   const db = drizzle(pool, { schema });
   const notifier = new RecordingNotifier();
-  const container = new Container({ db, notifier, secureCookies: false, telegramAuth: new TelegramInitData(TEST_BOT_TOKEN) });
+  const container = new Container({ db, notifier, secureCookies: false, telegramAuth: new TelegramInitData(TEST_BOT_TOKEN), telegramLogin: new TelegramLogin(db, async () => "santa_test_bot") });
   const app = await buildApp({ db, container, webOrigin: "http://localhost:5173", logger: false });
   return {
     app,

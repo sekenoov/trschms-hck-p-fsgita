@@ -2,7 +2,8 @@ import { AppError } from "../http/app-error.js";
 import { NotificationTexts, type Locale } from "../notifications/notification-texts.js";
 import type { UserService } from "../users/user-service.js";
 import type { LinkTokens } from "./link-tokens.js";
-import type { TelegramApi, TelegramUpdate } from "./telegram-api.js";
+import { TelegramLogin } from "./telegram-login.js";
+import type { CallbackQuery, TelegramApi, TelegramUpdate } from "./telegram-api.js";
 
 interface Logger {
   error(error: unknown): void;
@@ -22,6 +23,7 @@ export class TelegramBot {
     private readonly texts: NotificationTexts,
     private readonly log: Logger,
     private readonly webApp: string | null = null,
+    private readonly login: TelegramLogin | null = null,
   ) {}
 
   start(): void {
@@ -37,17 +39,37 @@ export class TelegramBot {
   }
 
   async handle(update: TelegramUpdate): Promise<void> {
+    if (update.callback_query) return this.callback(update.callback_query);
     const message = update.message;
     if (!message?.text || !message.from || message.chat.type !== "private") return;
     const [command, payload] = message.text.trim().split(/\s+/);
     const chatId = message.chat.id;
     const fallback = NotificationTexts.locale(message.from.language_code?.slice(0, 2));
+    if (command === "/start" && payload?.startsWith(TelegramLogin.PREFIX)) return this.askLogin(chatId, payload.slice(TelegramLogin.PREFIX.length), fallback);
     const invite = payload?.match(/^join_([A-Za-z0-9]{4,12})$/)?.[1];
     if (command === "/start" && invite) return this.open(chatId, "invited", fallback, `/join/${invite.toUpperCase()}`);
     if (command === "/start" && payload) return this.link(chatId, payload, fallback);
     if (command === "/stop") return this.unlink(chatId, fallback);
     if (this.webApp) return this.open(chatId, "welcome", fallback, "/");
     await this.say(chatId, "howToLink", fallback);
+  }
+
+  private async askLogin(chatId: number, token: string, locale: Locale): Promise<void> {
+    const pending = await this.login?.pending(token);
+    if (!pending) return this.say(chatId, "loginExpired", locale);
+    await this.api.sendMessage(chatId, this.texts.reply("loginAsk", locale).replace("{code}", pending.code), {
+      text: this.texts.reply("loginButton", locale),
+      callback_data: `${TelegramLogin.PREFIX}${token}`,
+    });
+  }
+
+  private async callback(query: CallbackQuery): Promise<void> {
+    const locale = NotificationTexts.locale(query.from.language_code?.slice(0, 2));
+    const token = query.data?.startsWith(TelegramLogin.PREFIX) ? query.data.slice(TelegramLogin.PREFIX.length) : null;
+    const confirmed = token && this.login ? await this.login.confirm(token, query.from) : false;
+    const text = this.texts.reply(confirmed ? "loginDone" : "loginExpired", locale);
+    await this.api.answerCallback(query.id, text);
+    if (query.message) await this.api.editMessage(query.message.chat.id, query.message.message_id, text);
   }
 
   private open(chatId: number, key: "welcome" | "invited", locale: Locale, path: string): Promise<void> {
@@ -72,7 +94,7 @@ export class TelegramBot {
     await this.say(chatId, locale ? "stopped" : "howToLink", locale ?? fallback);
   }
 
-  private say(chatId: number, key: "linked" | "howToLink" | "taken" | "stopped", locale: Locale): Promise<void> {
+  private say(chatId: number, key: "linked" | "howToLink" | "taken" | "stopped" | "loginExpired", locale: Locale): Promise<void> {
     return this.api.sendMessage(chatId, this.texts.reply(key, locale));
   }
 

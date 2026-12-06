@@ -13,6 +13,7 @@ import { TelegramApi } from "./telegram/telegram-api.js";
 import { TelegramBot } from "./telegram/telegram-bot.js";
 import { TelegramInitData } from "./telegram/init-data.js";
 import { TelegramLinks } from "./telegram/telegram-links.js";
+import { TelegramLogin } from "./telegram/telegram-login.js";
 
 await migrate(db, { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
 
@@ -30,13 +31,14 @@ const container = new Container({
   secureCookies: config.NODE_ENV === "production",
   telegramLinks: telegram && linkTokens ? new TelegramLinks(telegram, linkTokens) : undefined,
   telegramAuth: config.TELEGRAM_BOT_TOKEN ? new TelegramInitData(config.TELEGRAM_BOT_TOKEN) : undefined,
+  telegramLogin: telegram ? new TelegramLogin(db, () => telegram.botUsername()) : undefined,
 });
 
 const app = await buildApp({ db, container, webOrigin: config.WEB_ORIGIN, logger: config.NODE_ENV !== "test" });
 
 if (telegram && linkTokens) {
   const webApp = config.WEB_ORIGIN.split(",")[0]!;
-  const bot = new TelegramBot(telegram, container.users, linkTokens, texts, app.log, webApp.startsWith("https://") ? webApp : null);
+  const bot = new TelegramBot(telegram, container.users, linkTokens, texts, app.log, webApp.startsWith("https://") ? webApp : null, container.telegramLogin);
   bot.start();
   app.addHook("onClose", async () => bot.stop());
 }

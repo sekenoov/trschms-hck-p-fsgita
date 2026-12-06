@@ -14,6 +14,7 @@ import { CompositeNotifier, type Notifier } from "./notifications/notifier.js";
 import { Nudges } from "./notifications/nudges.js";
 import type { TelegramInitData } from "./telegram/init-data.js";
 import type { TelegramLinks } from "./telegram/telegram-links.js";
+import type { TelegramLogin } from "./telegram/telegram-login.js";
 import { UserService } from "./users/user-service.js";
 import { ProductReader } from "./wishlist/product-reader.js";
 import { WishlistService } from "./wishlist/wishlist-service.js";
@@ -26,6 +27,7 @@ export interface ContainerOptions {
   telegramLinks?: TelegramLinks;
   telegramAuth?: TelegramInitData;
   products?: ProductReader;
+  telegramLogin?: TelegramLogin;
 }
 
 export class Container {
@@ -42,8 +44,9 @@ export class Container {
   readonly telegramLinks: TelegramLinks | null;
   readonly telegramAuth: TelegramInitData | null;
   readonly products: ProductReader;
+  readonly telegramLogin: TelegramLogin | null;
 
-  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw(), telegramLinks, telegramAuth, products = new ProductReader() }: ContainerOptions) {
+  constructor({ db, notifier, secureCookies, draw = new SecretSantaDraw(), telegramLinks, telegramAuth, products = new ProductReader(), telegramLogin }: ContainerOptions) {
     const access = new GroupAccess(db);
     this.inbox = new InAppNotifier(db);
     notifier = new CompositeNotifier([notifier, this.inbox]);
@@ -59,5 +62,6 @@ export class Container {
     this.telegramLinks = telegramLinks ?? null;
     this.telegramAuth = telegramAuth ?? null;
     this.products = products;
+    this.telegramLogin = telegramLogin ?? null;
   }
 }

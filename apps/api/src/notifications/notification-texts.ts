@@ -14,6 +14,10 @@ interface Dictionary {
   welcome: string;
   invited: string;
   openApp: string;
+  loginAsk: string;
+  loginButton: string;
+  loginDone: string;
+  loginExpired: string;
 }
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -37,6 +41,10 @@ const dictionaries: Record<Locale, Dictionary> = {
     welcome: "Тайный Санта прямо в Telegram. Создай группу или вступи по коду из приглашения",
     invited: "Тебя позвали в группу Тайного Санты. Открой приложение, чтобы вступить",
     openApp: "Открыть Тайного Санту",
+    loginAsk: "Вход в Тайного Санту. Код <b>{code}</b>. Проверь, что на экране тот же код, и подтверди. Если входишь не ты, ничего не нажимай",
+    loginButton: "Подтвердить вход",
+    loginDone: "Вход подтверждён. Вернись в браузер, он откроется сам",
+    loginExpired: "Ссылка для входа устарела. Нажми «Войти через Telegram» ещё раз",
   },
   kk: {
     events: {
@@ -58,6 +66,10 @@ const dictionaries: Record<Locale, Dictionary> = {
     welcome: "Құпия Санта енді Telegram ішінде. Топ құр немесе шақырудағы кодпен қосыл",
     invited: "Сені Құпия Санта тобына шақырды. Қосылу үшін қосымшаны аш",
     openApp: "Құпия Сантаны ашу",
+    loginAsk: "Құпия Сантаға кіру. Код <b>{code}</b>. Экрандағы код сол екенін тексеріп, растаңыз. Егер кіріп жатқан сен болмасаң, ештеңе баспа",
+    loginButton: "Кіруді растау",
+    loginDone: "Кіру расталды. Браузерге орал, ол өзі ашылады",
+    loginExpired: "Кіру сілтемесінің мерзімі өтті. «Telegram арқылы кіру» батырмасын қайта бас",
   },
   en: {
     events: {
@@ -79,6 +91,10 @@ const dictionaries: Record<Locale, Dictionary> = {
     welcome: "Secret Santa right inside Telegram. Create a group or join with a code from an invite",
     invited: "You're invited to a Secret Santa group. Open the app to join",
     openApp: "Open Secret Santa",
+    loginAsk: "Sign in to Secret Santa. Code <b>{code}</b>. Check that your screen shows the same code and confirm. If this isn't you, don't tap anything",
+    loginButton: "Confirm sign in",
+    loginDone: "Signed in. Go back to your browser, it will open by itself",
+    loginExpired: "This sign-in link has expired. Tap “Sign in with Telegram” again",
   },
 };
 

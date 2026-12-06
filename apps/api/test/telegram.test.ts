@@ -10,17 +10,20 @@ import { TelegramApi } from "../src/telegram/telegram-api.js";
 import { TelegramBot } from "../src/telegram/telegram-bot.js";
 import { TelegramInitData } from "../src/telegram/init-data.js";
 import { TelegramLinks } from "../src/telegram/telegram-links.js";
+import { TelegramLogin } from "../src/telegram/telegram-login.js";
 import { ApiClient } from "./support/client.js";
 import { createTestApp, createTestDatabase, TEST_BOT_TOKEN, type TestApp } from "./support/test-app.js";
 
 class FakeTelegram {
-  readonly sent: { chatId: number; text: string; button?: { text: string; url?: string; web_app?: { url: string } } }[] = [];
+  readonly sent: { chatId: number; text: string; button?: { text: string; url?: string; web_app?: { url: string }; callback_data?: string } }[] = [];
+  readonly edits: { chatId: number; text: string }[] = [];
   readonly calls: string[] = [];
 
   readonly fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     const method = String(url).split("/").pop()!;
     this.calls.push(method);
     const body = JSON.parse(String(init?.body ?? "{}"));
+    if (method === "editMessageText") this.edits.push({ chatId: body.chat_id, text: body.text });
     if (method === "sendMessage") this.sent.push({ chatId: body.chat_id, text: body.text, button: body.reply_markup?.inline_keyboard[0][0] });
     const result = method === "getMe" ? { username: "santa_test_bot" } : true;
     return new Response(JSON.stringify({ ok: true, result }));
@@ -223,5 +226,62 @@ describe("mini app bot", () => {
     expect(telegram.sent.at(-1)).toMatchObject({ text: texts.reply("welcome", "ru"), button: { web_app: { url: "https://santa.example/" } } });
     await say("/start join_ab12cd");
     expect(telegram.sent.at(-1)).toMatchObject({ text: texts.reply("invited", "ru"), button: { web_app: { url: "https://santa.example/join/AB12CD" } } });
+  });
+});
+
+describe("telegram sign in on the web", () => {
+  const person = { id: 4242, first_name: "Асель", last_name: "Ким", language_code: "kk" };
+  const loginBot = () => new TelegramBot(new TelegramApi("token", telegram.fetch), t.container.users, tokens, texts, { error: () => undefined }, null, t.container.telegramLogin);
+  const press = (bot: TelegramBot, data: string, from = person) =>
+    bot.handle({ update_id: 2, callback_query: { id: "cb1", from, data, message: { message_id: 7, chat: { id: from.id } } } });
+  const poll = (token: string) => new ApiClient(t.app).call("POST", "/auth/telegram/poll", { token });
+
+  it("signs in after the person confirms the code in the bot", async () => {
+    const started = await new ApiClient(t.app).call("POST", "/auth/telegram/start");
+    expect(started.status).toBe(200);
+    const { token, code, url } = started.body;
+    expect(url).toBe(`https://t.me/santa_test_bot?start=login_${token}`);
+    expect(code).toMatch(/^\d{4}$/);
+    expect((await poll(token)).body).toEqual({ status: "pending" });
+
+    const bot = loginBot();
+    await bot.handle({ update_id: 1, message: { text: `/start login_${token}`, from: person, chat: { id: person.id, type: "private" } } });
+    const ask = telegram.sent.at(-1)!;
+    expect(ask.text).toContain(`<b>${code}</b>`);
+    expect(ask.button).toEqual({ text: texts.reply("loginButton", "kk"), callback_data: `login_${token}` });
+    expect((await poll(token)).body).toEqual({ status: "pending" });
+
+    await press(bot, `login_${token}`);
+    expect(telegram.edits.at(-1)).toEqual({ chatId: person.id, text: texts.reply("loginDone", "kk") });
+    const done = await poll(token);
+    expect(done.body).toMatchObject({ status: "done", user: { name: "Асель Ким", locale: "kk", hasTelegram: true } });
+    const me = new ApiClient(t.app);
+    me.token = done.body.token;
+    expect((await me.call("GET", "/me")).body.user.id).toBe(done.body.user.id);
+
+    expect((await poll(token)).status).toBe(404);
+    await press(bot, `login_${token}`);
+    expect(telegram.edits.at(-1)?.text).toBe(texts.reply("loginExpired", "kk"));
+  });
+
+  it("opens the email account that linked the same Telegram", async () => {
+    const user = await new ApiClient(t.app).register("Asel");
+    await t.container.users.linkTelegram(user.id, person.id);
+    const { token } = (await new ApiClient(t.app).call("POST", "/auth/telegram/start")).body;
+    await press(loginBot(), `login_${token}`);
+    expect((await poll(token)).body.user.id).toBe(user.id);
+  });
+
+  it("refuses unknown and old login links", async () => {
+    let now = Date.now();
+    const login = new TelegramLogin(t.db, async () => "santa_test_bot", () => now);
+    const { token } = await login.start();
+    now += TelegramLogin.TTL_MS + 1000;
+    expect(await login.pending(token)).toBeNull();
+    expect(await login.confirm(token, person)).toBe(false);
+    expect((await poll("not-a-real-login-token")).body.error).toBe("LOGIN_EXPIRED");
+    const bot = loginBot();
+    await bot.handle({ update_id: 3, message: { text: "/start login_forgedforgedforged", from: person, chat: { id: person.id, type: "private" } } });
+    expect(telegram.sent.at(-1)?.text).toBe(texts.reply("loginExpired", "kk"));
   });
 });

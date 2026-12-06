@@ -142,3 +142,14 @@ export const notifications = pgTable(
   },
   (t) => [index("notifications_user").on(t.userId, t.createdAt)],
 );
+
+export const telegramLogins = pgTable("telegram_logins", {
+  id: text("id").primaryKey(),
+  code: text("code").notNull(),
+  telegramId: bigint("telegram_id", { mode: "number" }),
+  name: text("name"),
+  locale: locale("locale"),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});

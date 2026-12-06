@@ -7,6 +7,7 @@ import { Button, Field, Notice } from "../ui/controls";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
 import { Drift } from "../ui/Drift";
+import { TelegramLogin } from "./TelegramLogin";
 import "./auth.css";
 
 type Mode = "signIn" | "signUp";
@@ -82,6 +83,7 @@ export function AuthScreen() {
           <Button type="submit" busy={active.isPending} data-catch-snow>
             {i18n.t(mode === "signIn" ? "auth.signIn" : "auth.signUp")}
           </Button>
+          <TelegramLogin />
           <button type="button" className="link-btn auth__switch" onClick={switchMode}>
             {i18n.t(mode === "signIn" ? "auth.toSignUp" : "auth.toSignIn")}
           </button>

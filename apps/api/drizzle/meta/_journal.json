@@ -36,6 +36,13 @@
       "when": 1796555953016,
       "tag": "0004_nudges",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796556540759,
+      "tag": "0005_telegram_login",
+      "breakpoints": true
     }
   ]
 }
