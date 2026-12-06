@@ -22,9 +22,9 @@
 
 Если жеребьёвка невозможна, сервер объясняет причину по условию Холла и называет участников:
 
-- `DRAW_TOO_FEW` — меньше трёх человек;
-- `DRAW_NO_OPTIONS` — кому-то некому дарить из-за исключений;
-- `DRAW_BLOCKED` — группа людей может дарить только меньшему числу получателей.
+- `DRAW_TOO_FEW`: меньше трёх человек;
+- `DRAW_NO_OPTIONS`: кому-то некому дарить из-за исключений;
+- `DRAW_BLOCKED`: группа людей может дарить только меньшему числу получателей.
 
 Тесты сверяют результат с полным перебором на случайных группах и проверяют скорость на 300 участниках (`apps/api/test/secret-santa-draw.test.ts`).
 
@@ -37,8 +37,8 @@
 
 ## Стек
 
-- `apps/api` — Node.js, TypeScript, Fastify, PostgreSQL, Drizzle ORM, Zod, Vitest.
-- `apps/web` — React, TypeScript, Vite, TanStack Query, React Router.
+- `apps/api`: Node.js, TypeScript, Fastify, PostgreSQL, Drizzle ORM, Zod, Vitest.
+- `apps/web`: React, TypeScript, Vite, TanStack Query, React Router.
 - Пароли хешируются scrypt, сессии хранятся как SHA-256 от токена.
 
 ## Запуск локально
@@ -74,7 +74,7 @@ npm test
 
 ## Деплой
 
-- API — Render, описан в `render.yaml`.
-- База — Neon PostgreSQL.
-- Фронтенд — Vercel, корень `apps/web`.
+- API: Render, описан в `render.yaml`.
+- База: Neon PostgreSQL.
+- Фронтенд: Vercel, корень `apps/web`.
 - Сервис мониторинга раз в пять минут обращается к `/health`, чтобы API не засыпал.
