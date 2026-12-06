@@ -2497,3 +2497,55 @@ form .letter {
     animation-duration: 2.4s;
   }
 }
+
+.suggest {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 2px 0 0;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  animation: suggest-in 0.18s var(--ease-out);
+}
+
+.suggest::-webkit-scrollbar {
+  display: none;
+}
+
+.suggest__chip {
+  flex: none;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--field-line);
+  background: var(--field);
+  color: var(--text);
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.suggest__chip:active {
+  transform: scale(0.96);
+}
+
+.suggest__chip--on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+  font-weight: 500;
+}
+
+@keyframes suggest-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggest {
+    animation: none;
+  }
+}

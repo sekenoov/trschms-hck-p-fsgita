@@ -1,4 +1,4 @@
-import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon, type IconName } from "./Icon";
 
@@ -48,12 +48,28 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
   trailing?: ReactNode;
   display?: string;
+  suggestions?: readonly Suggestion[];
+  onPick?(value: string): void;
 }
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, trailing, display, className = "", ...rest }, ref) {
+export interface Suggestion {
+  label: string;
+  value: string;
+  active?: boolean;
+}
+
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, trailing, display, suggestions, onPick, className = "", ...rest }, ref) {
   const id = useId();
+  const [open, setOpen] = useState(false);
+  const showSuggestions = open && Boolean(suggestions?.length && onPick);
   return (
-    <div className={`field ${error ? "field--error" : ""} ${className}`}>
+    <div
+      className={`field ${error ? "field--error" : ""} ${className}`}
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <label htmlFor={id} className="field__label">
         {label}
       </label>
@@ -66,6 +82,22 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         <input ref={ref} id={id} className="field__input" aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-note` : undefined} {...rest} />
         {trailing}
       </div>
+      {showSuggestions && (
+        <div className="suggest">
+          {suggestions!.map((s) => (
+            <button
+              key={s.label}
+              type="button"
+              className={`suggest__chip ${s.active ? "suggest__chip--on" : ""}`}
+              aria-pressed={Boolean(s.active)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => onPick!(s.value)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
       {(error || hint) && (
         <p id={`${id}-note`} className="field__note">
           {error ?? hint}

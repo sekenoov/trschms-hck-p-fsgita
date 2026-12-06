@@ -12,6 +12,22 @@ function localInput(date: Date): string {
 
 const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
+const BUDGETS = [5000, 10000, 15000, 20000, 30000, 50000];
+
+function daysFromNow(days: number, hour: number): Date {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
+function holidayDates(after: Date): Date[] {
+  const year = after.getFullYear();
+  const candidates = [new Date(year, 11, 25, 19), new Date(year, 11, 27, 19), new Date(year, 11, 31, 18), new Date(year + 1, 0, 6, 19)];
+  const fallback = [7, 14].map((days) => new Date(after.getTime() + days * 86_400_000));
+  return [...candidates.filter((date) => date > after), ...fallback].slice(0, 4);
+}
+
 export function defaultGroupInput(): GroupInput {
   const draw = new Date();
   draw.setDate(draw.getDate() + 1);
@@ -45,6 +61,21 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
 
+  const budgetValue = Number(form.budget.replace(/\D/g, ""));
+  const budgetSuggestions = BUDGETS.map((amount) => ({ label: i18n.money(amount), value: grouped(String(amount)), active: amount === budgetValue }));
+  const nameSuggestions = i18n.t("suggest.groupNames").split("|").map((name) => ({ label: name, value: name, active: form.name === name }));
+  const drawSuggestions = [
+    { label: `${i18n.t("suggest.tomorrow")} 18:00`, date: daysFromNow(1, 18) },
+    { label: i18n.t("suggest.inDays", { count: 3 }), date: daysFromNow(3, 18) },
+    { label: i18n.t("suggest.inWeek"), date: daysFromNow(7, 18) },
+  ].map(({ label, date }) => ({ label, value: localInput(date), active: form.drawAt === localInput(date) }));
+  const drawDate = new Date(form.drawAt || Date.now());
+  const exchangeSuggestions = holidayDates(drawDate).map((date) => ({
+    label: i18n.date(date, { timeZone: undefined, day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }),
+    value: localInput(date),
+    active: form.exchangeAt === localInput(date),
+  }));
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit({
@@ -58,7 +89,7 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
 
   return (
     <form className="pad stack-v drift-form" onSubmit={submit}>
-      <Field label={i18n.t("create.name")} placeholder={i18n.t("create.namePlaceholder")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={80} />
+      <Field label={i18n.t("create.name")} placeholder={i18n.t("create.namePlaceholder")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={80} suggestions={nameSuggestions} onPick={(name) => setForm({ ...form, name })} />
       <Field
         label={i18n.t("create.budget")}
         inputMode="numeric"
@@ -66,6 +97,8 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
         onChange={(e) => setForm({ ...form, budget: grouped(e.target.value.replace(/\D/g, "").slice(0, 8)) })}
         trailing={<span className="field__suffix">₸</span>}
         required
+        suggestions={budgetSuggestions}
+        onPick={(budget) => setForm({ ...form, budget })}
       />
       <Field
         label={i18n.t("create.drawAt")}
@@ -76,8 +109,10 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
         display={form.drawAt ? shown(form.drawAt) : undefined}
         onChange={(e) => setForm({ ...form, drawAt: e.target.value })}
         required
+        suggestions={drawSuggestions}
+        onPick={(drawAt) => setForm({ ...form, drawAt })}
       />
-      <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} display={form.exchangeAt ? shown(form.exchangeAt) : undefined} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required />
+      <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} display={form.exchangeAt ? shown(form.exchangeAt) : undefined} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required suggestions={exchangeSuggestions} onPick={(exchangeAt) => setForm({ ...form, exchangeAt })} />
       <div className="field">
         <span className="field__label">{i18n.t("group.pairs")}</span>
         <RevealChoice value={form.reveal} onChange={(reveal) => setForm({ ...form, reveal })} />

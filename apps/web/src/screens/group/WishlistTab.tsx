@@ -5,6 +5,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import type { MessageKey } from "../../i18n/messages/ru";
 import { errorText } from "../../lib/errors";
 import { parseUrl, STORE_NAMES, storeOf } from "../../lib/stores";
+import { hasInList, toggleInList } from "../../lib/suggest";
 import { BottomSheet } from "../../ui/BottomSheet";
 import { Button, Field, Notice } from "../../ui/controls";
 import { Drift } from "../../ui/Drift";
@@ -99,6 +100,9 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
   const budget = view.details.budget;
   const priceValue = Number(form.price.replace(/\D/g, ""));
   const over = priceValue > budget;
+  const priceSuggestions = [...new Set([budget, Math.round((budget * 0.7) / 500) * 500, Math.round(budget / 2 / 500) * 500])]
+    .filter((amount) => amount > 0)
+    .map((amount) => ({ label: i18n.money(amount), value: grouped(String(amount)), active: amount === priceValue }));
   const priceHint = !priceValue ? undefined : i18n.t(over ? "wishlist.priceOver" : "wishlist.priceFits", { budget: i18n.money(budget) });
   const urlHint =
     lookup.state === "loading"
@@ -133,7 +137,16 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
           <img src={form.imageUrl} alt="" referrerPolicy="no-referrer" />
         </div>
       )}
-      <Field label={i18n.t("wishlist.itemTitle")} placeholder={i18n.t("wishlist.itemTitleHint")} value={form.title} onChange={set("title")} maxLength={200} required />
+      <Field
+        label={i18n.t("wishlist.itemTitle")}
+        placeholder={i18n.t("wishlist.itemTitleHint")}
+        value={form.title}
+        onChange={set("title")}
+        maxLength={200}
+        required
+        suggestions={form.title ? undefined : i18n.t("suggest.gifts").split("|").map((title) => ({ label: title, value: title }))}
+        onPick={(title) => setForm({ ...form, title })}
+      />
       <Field
         label={i18n.t("wishlist.price")}
         inputMode="numeric"
@@ -142,8 +155,18 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
         trailing={<span className="field__suffix">₸</span>}
         hint={priceHint}
         className={over ? "field--warn" : ""}
+        suggestions={priceSuggestions}
+        onPick={(price) => setForm({ ...form, price })}
       />
-      <Field label={i18n.t("wishlist.note")} placeholder={i18n.t("wishlist.notePlaceholder")} value={form.note} onChange={set("note")} maxLength={500} />
+      <Field
+        label={i18n.t("wishlist.note")}
+        placeholder={i18n.t("wishlist.notePlaceholder")}
+        value={form.note}
+        onChange={set("note")}
+        maxLength={500}
+        suggestions={i18n.t("suggest.notes").split("|").map((note) => ({ label: note, value: note, active: hasInList(form.note, note) }))}
+        onPick={(note) => setForm({ ...form, note: toggleInList(form.note, note) })}
+      />
       {error && <Notice>{errorText(i18n, error)}</Notice>}
       <Button type="submit" busy={busy} disabled={!form.title.trim()}>
         {i18n.t(form.id ? "common.save" : "wishlist.giftAdd")}
@@ -218,7 +241,16 @@ function HintForm({ field, value, onDone }: FormProps & { field: Hint; value: st
 
   return (
     <form className="stack-v" onSubmit={submit}>
-      <Field className="field--bare" label={i18n.t(HINT_TEXT[field].label)} placeholder={i18n.t(HINT_TEXT[field].placeholder)} value={text} onChange={(e) => setText(e.target.value)} maxLength={field === "sizes" ? 200 : 500} />
+      <Field
+        className="field--bare"
+        label={i18n.t(HINT_TEXT[field].label)}
+        placeholder={i18n.t(HINT_TEXT[field].placeholder)}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={field === "sizes" ? 200 : 500}
+        suggestions={i18n.t(field === "sizes" ? "suggest.sizes" : "suggest.dontGive").split("|").map((item) => ({ label: item, value: item, active: hasInList(text, item) }))}
+        onPick={(item) => setText(toggleInList(text, item))}
+      />
       {save.error && <Notice>{errorText(i18n, save.error)}</Notice>}
       <Button type="submit" busy={save.isPending}>
         {i18n.t("common.save")}
