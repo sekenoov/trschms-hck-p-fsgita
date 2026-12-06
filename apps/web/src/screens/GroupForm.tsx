@@ -39,6 +39,11 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
     revealOnExchange: initial.revealOnExchange,
   });
 
+  const shown = (value: string) => {
+    const text = i18n.date(value, { timeZone: undefined, weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit({
@@ -67,10 +72,11 @@ export function GroupForm({ initial, submitLabel, note, busy, error, onSubmit }:
         type="datetime-local"
         min={localInput(new Date())}
         value={form.drawAt}
+        display={form.drawAt ? shown(form.drawAt) : undefined}
         onChange={(e) => setForm({ ...form, drawAt: e.target.value })}
         required
       />
-      <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required />
+      <Field label={i18n.t("create.exchangeAt")} type="datetime-local" min={form.drawAt} value={form.exchangeAt} display={form.exchangeAt ? shown(form.exchangeAt) : undefined} onChange={(e) => setForm({ ...form, exchangeAt: e.target.value })} required />
       <Switch label={i18n.t("create.reveal")} hint={i18n.t("create.revealHint")} checked={form.revealOnExchange} onChange={(revealOnExchange) => setForm({ ...form, revealOnExchange })} />
       {note && <p className="muted form-note">{note}</p>}
       {Boolean(error) && <Notice>{errorText(i18n, error)}</Notice>}

@@ -29,6 +29,7 @@ export function JoinScreen() {
         <form className="pad stack-v drift-form" onSubmit={submit}>
           <Field
             label={i18n.t("join.code")}
+            hint={preview.data ? undefined : i18n.t("join.hint")}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             autoCapitalize="characters"

@@ -47,16 +47,22 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
   error?: string;
   trailing?: ReactNode;
+  display?: string;
 }
 
-export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, trailing, className = "", ...rest }, ref) {
+export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, hint, error, trailing, display, className = "", ...rest }, ref) {
   const id = useId();
   return (
     <div className={`field ${error ? "field--error" : ""} ${className}`}>
       <label htmlFor={id} className="field__label">
         {label}
       </label>
-      <div className="field__box">
+      <div className={`field__box ${display ? "field__box--display" : ""}`}>
+        {display && (
+          <span className="field__display" aria-hidden="true">
+            {display}
+          </span>
+        )}
         <input ref={ref} id={id} className="field__input" aria-invalid={Boolean(error)} aria-describedby={hint || error ? `${id}-note` : undefined} {...rest} />
         {trailing}
       </div>

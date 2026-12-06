@@ -94,7 +94,12 @@
 .btn--primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 6px 16px rgba(200, 49, 61, 0.28);
+}
+
+.btn--primary:disabled {
+  opacity: 1;
+  background: var(--soft);
+  color: var(--text-3);
 }
 
 .on-card .btn--soft {
@@ -183,6 +188,31 @@
   border: 0;
   outline: none;
   font-size: 16px;
+}
+
+.field__box--display {
+  position: relative;
+}
+
+.field__display {
+  position: absolute;
+  left: 16px;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.field__box--display .field__input {
+  color: transparent;
+}
+
+.field__box--display .field__input::-webkit-datetime-edit {
+  color: transparent;
 }
 
 .field__input::placeholder {
@@ -366,12 +396,13 @@
   padding-left: 56px;
   font-weight: 600;
   font-size: 16px;
-  color: var(--label);
+  color: var(--label-hi);
   opacity: calc(1 - var(--sp, 0) * 1.6);
 }
 
 .slider__hint {
   display: inline-flex;
+  color: var(--hint, var(--gold));
 }
 
 .slider__hint i {
@@ -1163,6 +1194,7 @@
   --track-line: rgba(31, 23, 18, 0.24);
   --label: rgba(31, 23, 18, 0.62);
   --label-hi: #1f1712;
+  --hint: var(--accent);
   --link: var(--spruce-2);
   --switch-on: #2f8a55;
   --danger-text: var(--danger);

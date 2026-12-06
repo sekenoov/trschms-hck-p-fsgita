@@ -46,10 +46,8 @@ function ExchangeLayout({ title, moment, stage, children }: LayoutProps) {
             <div className="xch__group">
               <AvatarStack people={view.members} max={4} size={32} />
               <span className="xch__group-text">
-                <b>{view.details.name}</b>
-                <span>
-                  {i18n.t("groups.members", { count: view.members.length })}, {i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}
-                </span>
+                <b>{i18n.t("groups.members", { count: view.members.length })}</b>
+                <span>{i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })}</span>
               </span>
             </div>
             <div className="stack-v xch__actions">{children}</div>

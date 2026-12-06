@@ -23,6 +23,9 @@ export const en: Messages = {
   "auth.email": "Email",
   "auth.password": "Password",
   "auth.passwordHint": "At least 8 characters",
+  "auth.nameMissing": "Enter your name",
+  "auth.emailBad": "Use an email like aigerim@mail.kz",
+  "auth.passwordShort": "Password is shorter than 8 characters",
   "auth.name": "Your name",
   "auth.toSignUp": "No account? Create one",
   "auth.toSignIn": "Have an account? Sign in",
@@ -67,6 +70,7 @@ export const en: Messages = {
 
   "join.title": "Join a group",
   "join.code": "Invite code",
+  "join.hint": "6 letters and digits. The organizer sends it with the invite link",
   "join.submit": "Join",
   "join.invitedTo": "You're invited to",
 
@@ -131,7 +135,7 @@ export const en: Messages = {
   "exchange.drawWas": "The draw was set for {date}",
   "exchange.exchangeWas": "Gift exchange on {date}",
   "hello.invite": "{name}, invite your friends",
-  "hello.ready": "{name}, is everyone here?",
+  "hello.ready": "{name}, ready for the draw",
   "hello.inGame": "{name}, you're in",
   "hello.lateOwner": "{name}, time to draw",
   "hello.waitOwner": "{name}, waiting for the organizer",
@@ -200,7 +204,7 @@ export const en: Messages = {
   "wishlist.giftSaved": "Changes saved",
   "wishlist.giftRemoved": "Gift removed",
   "wishlist.hints": "Hints for Santa",
-  "wishlist.notSet": "Not set",
+  "wishlist.notSet": "Add",
   "wishlist.dontGivePlaceholder": "For example: candles, sweets",
   "wishlist.hintsSaved": "Saved",
   "common.edit": "Edit",
@@ -244,6 +248,7 @@ export const en: Messages = {
   "group.pairs": "Who gave to whom",
   "group.budget": "Budget",
   "group.drawAt": "Draw",
+  "group.drawDone": "Done",
   "group.exchangeAt": "Exchange",
 
   "chat.title": "Chats",

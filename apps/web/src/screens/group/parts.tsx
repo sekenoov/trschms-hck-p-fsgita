@@ -42,9 +42,9 @@ export function GroupHeader() {
   return <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={view.details.name} />;
 }
 
-function itemChips(i18n: ReturnType<typeof useI18n>["i18n"], item: WishlistItem): string[] {
+function itemFacts(item: WishlistItem): string {
   const store = storeOf(item.url);
-  return [item.price ? i18n.money(item.price) : null, store ? STORE_NAMES[store] : hostOf(item.url), item.note].filter((chip): chip is string => Boolean(chip));
+  return [store ? STORE_NAMES[store] : hostOf(item.url), item.note].filter(Boolean).join(", ");
 }
 
 export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void }) {
@@ -57,13 +57,13 @@ export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void
       </span>
       <span className="gift__main">
         <span className="gift__title">{item.title}</span>
-        <span className="gift__chips">
-          {itemChips(i18n, item).map((chip) => (
-            <span key={chip} className="gift__chip">
-              {chip}
-            </span>
-          ))}
-        </span>
+        {(item.price || itemFacts(item)) && (
+          <span className="gift__meta">
+            {item.price ? <b>{i18n.money(item.price)}</b> : null}
+            {item.price && itemFacts(item) ? ", " : null}
+            {itemFacts(item)}
+          </span>
+        )}
       </span>
     </>
   );

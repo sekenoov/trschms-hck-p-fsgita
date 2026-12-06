@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useGroups, useMe } from "../api/hooks";
+import { useGroups } from "../api/hooks";
 import type { GroupSummary } from "../api/types";
 import { useI18n } from "../i18n/I18nProvider";
 import { Drift } from "../ui/Drift";
@@ -51,18 +51,16 @@ function Actions() {
 
 export function GroupsScreen() {
   const { i18n } = useI18n();
-  const { data: me } = useMe();
   const { data: groups, isLoading } = useGroups();
   const empty = groups?.length === 0;
-  const firstName = me?.name.trim().split(/\s+/)[0] ?? "";
 
   return (
     <Screen theme="cranberry" snow={0.5}>
       <TopBar />
       <div className="pad groups__head">
         <div>
-          <h1 className="title-xl">{i18n.t("home.hello", { name: firstName })}</h1>
-          <p className="muted groups__sub">{i18n.t(empty ? "groups.emptyTitle" : "groups.title")}</p>
+          <h1 className="title-xl">{i18n.t("groups.title")}</h1>
+          {empty && <p className="muted groups__sub">{i18n.t("groups.emptyTitle")}</p>}
         </div>
         <img className="groups__gift" src="/img/gift.png" alt="" />
       </div>

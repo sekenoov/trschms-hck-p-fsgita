@@ -68,7 +68,7 @@ export const SANTA_IMAGES: Record<string, string> = {
   house: "/img/house.png",
 };
 
-export function SantaAvatar({ value, size = 40 }: { value: string; size?: number }) {
+export function SantaAvatar({ value, size = 40 }: { value: string; size?: number | string }) {
   const src = SANTA_IMAGES[value] ?? SANTA_IMAGES.moroz;
   const photo = src?.endsWith(".jpg");
   return (

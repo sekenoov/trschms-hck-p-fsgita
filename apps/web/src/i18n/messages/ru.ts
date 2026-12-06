@@ -36,7 +36,7 @@ export const ru = {
   "exchange.drawWas": "Жеребьёвка была назначена на {date}",
   "exchange.exchangeWas": "Вручение {date}",
   "hello.invite": "{name}, позови друзей",
-  "hello.ready": "{name}, все в сборе?",
+  "hello.ready": "{name}, можно тянуть бумажки",
   "hello.inGame": "{name}, ты в игре",
   "hello.lateOwner": "{name}, пора тянуть бумажки",
   "hello.waitOwner": "{name}, ждём организатора",
@@ -105,7 +105,7 @@ export const ru = {
   "wishlist.giftSaved": "Изменения сохранены",
   "wishlist.giftRemoved": "Подарок удалён",
   "wishlist.hints": "Подсказки Санте",
-  "wishlist.notSet": "Не указано",
+  "wishlist.notSet": "Добавить",
   "wishlist.dontGivePlaceholder": "Например: свечи, сладкое",
   "wishlist.hintsSaved": "Сохранено",
   "common.edit": "Изменить",
@@ -149,6 +149,7 @@ export const ru = {
   "group.pairs": "Кто кому дарил",
   "group.budget": "Бюджет",
   "group.drawAt": "Жеребьёвка",
+  "group.drawDone": "Прошла",
   "group.exchangeAt": "Вручение",
 
   "chat.title": "Чаты",
@@ -185,6 +186,9 @@ export const ru = {
   "auth.email": "Почта",
   "auth.password": "Пароль",
   "auth.passwordHint": "Минимум 8 символов",
+  "auth.nameMissing": "Напиши, как тебя зовут",
+  "auth.emailBad": "Нужна почта вида aigerim@mail.kz",
+  "auth.passwordShort": "Пароль короче 8 символов",
   "auth.name": "Как тебя зовут",
   "auth.toSignUp": "Нет аккаунта? Создай",
   "auth.toSignIn": "Уже есть аккаунт? Войди",
@@ -229,6 +233,7 @@ export const ru = {
 
   "join.title": "Вступить в группу",
   "join.code": "Код из приглашения",
+  "join.hint": "6 букв и цифр. Организатор присылает код вместе со ссылкой",
   "join.submit": "Вступить",
   "join.invitedTo": "Тебя зовут в группу",
 

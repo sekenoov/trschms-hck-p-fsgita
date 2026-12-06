@@ -81,7 +81,7 @@ export function ProfileScreen() {
                 className="profile__santa"
                 onClick={() => update.mutate({ santaAvatar: key })}
               >
-                <SantaAvatar value={key} size={64} />
+                <SantaAvatar value={key} size="100%" />
               </button>
             ))}
           </div>

@@ -23,6 +23,9 @@ export const kk: Messages = {
   "auth.email": "Пошта",
   "auth.password": "Құпиясөз",
   "auth.passwordHint": "Кемінде 8 таңба",
+  "auth.nameMissing": "Атыңды жаз",
+  "auth.emailBad": "Пошта aigerim@mail.kz сияқты болуы керек",
+  "auth.passwordShort": "Құпиясөз 8 таңбадан қысқа",
   "auth.name": "Атың кім",
   "auth.toSignUp": "Аккаунтың жоқ па? Тіркел",
   "auth.toSignIn": "Аккаунтың бар ма? Кір",
@@ -67,6 +70,7 @@ export const kk: Messages = {
 
   "join.title": "Топқа қосылу",
   "join.code": "Шақырудағы код",
+  "join.hint": "6 әріп пен цифр. Ұйымдастырушы кодты сілтемемен бірге жібереді",
   "join.submit": "Қосылу",
   "join.invitedTo": "Сені топқа шақырды",
 
@@ -131,7 +135,7 @@ export const kk: Messages = {
   "exchange.drawWas": "Жеребе уақыты өтті: {date}",
   "exchange.exchangeWas": "Сыйлық беру: {date}",
   "hello.invite": "{name}, достарыңды шақыр",
-  "hello.ready": "{name}, бәрі жиналды ма?",
+  "hello.ready": "{name}, қағаз тартуға болады",
   "hello.inGame": "{name}, сен ойындасың",
   "hello.lateOwner": "{name}, қағаз тартатын уақыт келді",
   "hello.waitOwner": "{name}, ұйымдастырушыны күтеміз",
@@ -200,7 +204,7 @@ export const kk: Messages = {
   "wishlist.giftSaved": "Өзгерістер сақталды",
   "wishlist.giftRemoved": "Сыйлық жойылды",
   "wishlist.hints": "Сантаға кеңестер",
-  "wishlist.notSet": "Көрсетілмеген",
+  "wishlist.notSet": "Қосу",
   "wishlist.dontGivePlaceholder": "Мысалы: балауыз шам, тәттілер",
   "wishlist.hintsSaved": "Сақталды",
   "common.edit": "Өзгерту",
@@ -244,6 +248,7 @@ export const kk: Messages = {
   "group.pairs": "Кім кімге сыйлады",
   "group.budget": "Бюджет",
   "group.drawAt": "Жеребе",
+  "group.drawDone": "Өтті",
   "group.exchangeAt": "Сыйлық беру",
 
   "chat.title": "Чаттар",

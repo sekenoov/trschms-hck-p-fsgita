@@ -34,6 +34,7 @@ function ChatRow({ to, avatar, title, role, summary }: RowProps) {
           <b>{title}</b>
           {last && <time className="tabular">{stamp(i18n, last.createdAt)}</time>}
         </span>
+        {last && <span className="chatrow__role">{role}</span>}
         <span className="chatrow__bottom">
           <span className="chatrow__text">{preview}</span>
           {summary && summary.unread > 0 && <span className="chatrow__badge tabular">{summary.unread}</span>}

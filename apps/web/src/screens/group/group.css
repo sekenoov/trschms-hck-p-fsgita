@@ -936,8 +936,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--gold);
+  color: var(--on-gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -950,7 +950,8 @@
 }
 
 .composer__send:disabled {
-  opacity: 0.4;
+  background: var(--soft);
+  color: var(--text-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1042,8 +1043,8 @@
 }
 
 .gift__tile {
-  width: 64px;
-  height: 64px;
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -1053,8 +1054,8 @@
 }
 
 .gift__tile img {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
 }
 
@@ -1079,7 +1080,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .gift__title {
@@ -1088,24 +1089,19 @@
   font-weight: 600;
 }
 
-.gift__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.gift__chip {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(31, 23, 18, 0.16);
-  font-size: 13px;
-  line-height: 24px;
-  color: rgba(31, 23, 18, 0.72);
-  max-width: 100%;
+.gift__meta {
+  font-size: 14px;
+  line-height: 19px;
+  color: rgba(31, 23, 18, 0.64);
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.gift__meta b {
+  font-weight: 600;
+  color: var(--card-text);
 }
 
 .gift__end {
@@ -1182,94 +1178,6 @@
   color: var(--text-2);
 }
 
-.mgrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.mcard {
-  position: relative;
-  height: 148px;
-  border-radius: 18px;
-  overflow: hidden;
-  padding: 14px;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mcard--light {
-  color: var(--card-text);
-}
-
-.mcard__name {
-  position: relative;
-  z-index: 1;
-  font-size: 17px;
-  line-height: 22px;
-  font-weight: 600;
-  max-width: 85%;
-  overflow-wrap: anywhere;
-}
-
-.mcard__sub {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  opacity: 0.85;
-}
-
-.mcard__img {
-  position: absolute;
-  right: -18px;
-  bottom: -22px;
-  width: 116px;
-  height: 116px;
-  -webkit-mask-image: radial-gradient(circle at center, #000 58%, transparent 71%);
-  mask-image: radial-gradient(circle at center, #000 58%, transparent 71%);
-  pointer-events: none;
-}
-
-.mcard__badge,
-.mcard__remove {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-}
-
-.mcard__badge {
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 22px;
-}
-
-.mcard__remove {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.22);
-  color: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mcard__remove::after {
-  content: "";
-  position: absolute;
-  inset: -8px;
-}
-
 .wish__body {
   display: flex;
   flex-direction: column;
@@ -1281,7 +1189,8 @@
 }
 
 .wish__unset {
-  color: var(--text-3);
+  color: var(--accent);
+  font-weight: 500;
 }
 
 .letter--card {
@@ -1297,7 +1206,7 @@
 }
 
 .letter--empty .letter__text {
-  color: rgba(33, 64, 154, 0.55);
+  color: rgba(31, 23, 18, 0.5);
 }
 
 .letter__action {
@@ -1305,10 +1214,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 34px;
-  padding: 0 12px 0 8px;
-  border-radius: 10px;
-  background: rgba(200, 49, 61, 0.1);
+  height: 28px;
   color: var(--accent);
   font-size: 15px;
   font-weight: 600;
@@ -1316,4 +1222,50 @@
 
 form .letter {
   background-position: 0 16px;
+}
+
+.mrow .line__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mrow__you {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.mrow__ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--switch-on);
+}
+
+.grp__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.grp__stat-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.grp__stat-value {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chatrow__role {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gold);
 }

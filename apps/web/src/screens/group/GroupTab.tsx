@@ -4,7 +4,7 @@ import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, us
 import type { Member, Pair } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../lib/errors";
-import { AvatarStack, PEOPLE, personAvatar, personImage } from "../../ui/Avatar";
+import { Avatar, AvatarStack } from "../../ui/Avatar";
 import { Drift } from "../../ui/Drift";
 import { Button, IconButton, Notice } from "../../ui/controls";
 import { DragSlider } from "../../ui/DragSlider";
@@ -16,29 +16,31 @@ import { InvitePanel } from "./invite";
 import { FactLine, GroupHeader, ProgressBar, TabScreen } from "./parts";
 import "./group.css";
 
-function MemberCard({ member }: { member: Member }) {
+function MemberRow({ member }: { member: Member }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   const remove = useRemoveMember(view.id);
-  const key = personAvatar(member.id, member.avatar);
   const isOwner = member.id === view.members[0]?.id;
+  const isMe = member.id === view.me.id;
   const sub = view.open ? i18n.t(member.wishlistReady ? "group.ready" : "group.notReady") : isOwner ? i18n.t("group.owner") : "";
-  const canRemove = view.isOwner && view.open && member.id !== view.me.id;
+  const canRemove = view.isOwner && view.open && !isMe;
   return (
-    <div className={`mcard ${PEOPLE[key].light ? "mcard--light" : ""}`} style={{ background: PEOPLE[key].bg }}>
-      <span className="mcard__name">{member.name}</span>
-      {sub && (
-        <span className="mcard__sub">
-          {view.open && member.wishlistReady && <Icon name="check" size={14} />}
-          {sub}
+    <div className="line mrow">
+      <Avatar person={member} size={40} />
+      <span className="line__main">
+        <span className="line__title">
+          {member.name}
+          {isMe && <span className="mrow__you">{i18n.t("group.you")}</span>}
         </span>
-      )}
-      <img className="mcard__img" src={personImage(key)} alt="" />
-      {member.id === view.me.id && <span className="mcard__badge">{i18n.t("group.you")}</span>}
+        {sub && (
+          <span className={`line__meta block ${view.open && member.wishlistReady ? "mrow__ready" : ""}`}>
+            {view.open && member.wishlistReady && <Icon name="check" size={14} />}
+            {sub}
+          </span>
+        )}
+      </span>
       {canRemove && (
-        <button type="button" className="mcard__remove" aria-label={i18n.t("group.remove", { name: member.name })} onClick={() => remove.mutate(member.id)} disabled={remove.isPending}>
-          <Icon name="close" size={16} />
-        </button>
+        <IconButton icon="close" label={i18n.t("group.remove", { name: member.name })} className="grp__remove" onClick={() => remove.mutate(member.id)} disabled={remove.isPending} />
       )}
     </div>
   );
@@ -53,9 +55,9 @@ function Members() {
         <span>{i18n.t("group.members")}</span>
         {view.open && <span className="grp__count">{i18n.t("group.readyCount", { ready: view.readyCount, total: view.members.length })}</span>}
       </h2>
-      <div className="mgrid">
+      <div className="ios-list">
         {view.members.map((m) => (
-          <MemberCard key={m.id} member={m} />
+          <MemberRow key={m.id} member={m} />
         ))}
       </div>
     </section>
@@ -140,7 +142,7 @@ function Facts() {
       <h2 className="grp__h">{i18n.t("group.settings")}</h2>
       <div className="ios-list">
         <FactLine label={i18n.t("group.budget")} value={i18n.t("groups.budget", { amount: i18n.money(view.details.budget) })} />
-        <FactLine label={i18n.t("group.drawAt")} value={i18n.moment(view.details.drawAt)} />
+        <FactLine label={i18n.t("group.drawAt")} value={view.open ? i18n.moment(view.details.drawAt) : i18n.t("group.drawDone")} />
         <FactLine label={i18n.t("group.exchangeAt")} value={i18n.moment(view.details.exchangeAt)} />
       </div>
       {view.isOwner && view.open && (
@@ -189,9 +191,9 @@ function OwnerProgress() {
   const onTheWay = data.bought - data.received;
   return (
     <section className="pad grp__section grp__progress">
-      <h2 className="grp__h grp__h--row">
-        <span>{i18n.t("group.bought")}</span>
-        <span className="grp__count tabular">{i18n.t("group.boughtCount", { bought: data.bought, total: data.total })}</span>
+      <h2 className="grp__stat">
+        <span className="grp__stat-label">{i18n.t("group.bought")}</span>
+        <span className="grp__stat-value tabular">{i18n.t("group.boughtCount", { bought: data.bought, total: data.total })}</span>
       </h2>
       <ProgressBar
         total={data.total}
