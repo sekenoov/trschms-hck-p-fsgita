@@ -20,6 +20,21 @@ export class DrawService {
     return this.run(groupId);
   }
 
+  async cancelByOwner(groupId: string, userId: string): Promise<{ status: "open" }> {
+    await this.access.owner(groupId, userId);
+    await this.db.transaction(async (tx) => {
+      const [group] = await tx.select().from(groups).where(eq(groups.id, groupId)).for("update");
+      if (!group) throw AppError.notFound("GROUP_NOT_FOUND");
+      GroupAccess.expectStatus(group, "drawn");
+      await tx.delete(assignments).where(eq(assignments.groupId, groupId));
+      await tx
+        .update(groups)
+        .set({ status: "open", exchangeRemindedAt: null, buyRemindedAt: null, receiveRemindedAt: null })
+        .where(eq(groups.id, groupId));
+    });
+    return { status: "open" };
+  }
+
   async runDue(now = new Date()): Promise<number> {
     const due = await this.db
       .select({ id: groups.id })

@@ -87,6 +87,11 @@ export function groupRoutes(app: FastifyInstance, c: Container): void {
     return reply.code(204).send();
   });
 
+  app.delete("/groups/:id/draw", async (request) => {
+    const userId = await c.auth.userId(request);
+    return c.draws.cancelByOwner(params.parse(request.params).id, userId);
+  });
+
   app.post("/groups/:id/draw", async (request) => {
     const userId = await c.auth.userId(request);
     return c.draws.runByOwner(params.parse(request.params).id, userId);

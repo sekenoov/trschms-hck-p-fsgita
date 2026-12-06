@@ -94,6 +94,7 @@ function OpenExchange() {
   const { i18n } = useI18n();
   const view = useGroupView();
   const draw = useRunDraw(view.id);
+  useEffect(() => localStorage.removeItem(`pulled:${view.id}:${view.me.id}`), [view.id, view.me.id]);
   const { toast, show, hide } = useToast();
   const [inviting, setInviting] = useState(false);
   const late = passed(view.details.drawAt);

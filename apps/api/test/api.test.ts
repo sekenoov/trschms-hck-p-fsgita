@@ -233,6 +233,20 @@ describe("exchange", () => {
     expect((await owner.call("PUT", `/groups/${group.id}/reveal`, { reveal: "never" })).status).toBe(409);
   });
 
+  it("lets the organizer cancel a draw and run it again", async () => {
+    const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota"]);
+    const member = members[1]!;
+    await owner.call("POST", `/groups/${group.id}/draw`);
+    await member.call("POST", `/groups/${group.id}/chat/recipient`, { body: "Привет" });
+    expect((await member.call("DELETE", `/groups/${group.id}/draw`)).status).toBe(403);
+    expect((await owner.call("DELETE", `/groups/${group.id}/draw`)).body).toEqual({ status: "open" });
+    expect((await owner.call("GET", `/groups/${group.id}`)).body.group.status).toBe("open");
+    expect((await member.call("GET", `/groups/${group.id}/recipient`)).status).toBe(409);
+    expect((await owner.call("DELETE", `/groups/${group.id}/draw`)).status).toBe(409);
+    expect((await owner.call("POST", `/groups/${group.id}/draw`)).body.participants).toBe(3);
+    expect((await member.call("GET", `/groups/${group.id}/chat/recipient`)).body.messages).toHaveLength(0);
+  });
+
   it("keeps the circle closed when someone deletes their account after the draw", async () => {
     const { owner, members, group } = await groupOf(["Owner", "Aigerim", "Bota", "Erlan"]);
     await owner.call("POST", `/groups/${group.id}/draw`);
