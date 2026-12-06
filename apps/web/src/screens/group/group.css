@@ -267,3 +267,25 @@
     animation-duration: 2.4s;
   }
 }
+
+.gift__over {
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--cranberry);
+}
+
+.wish__budget {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(163, 32, 43, 0.08);
+  color: #7d1820;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.grp__nudge {
+  margin-top: 12px;
+}

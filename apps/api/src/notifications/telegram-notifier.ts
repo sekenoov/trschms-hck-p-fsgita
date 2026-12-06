@@ -3,7 +3,7 @@ import type { Database } from "../db/client.js";
 import { users } from "../db/schema.js";
 import type { TelegramApi } from "../telegram/telegram-api.js";
 import { NotificationTexts } from "./notification-texts.js";
-import type { NotificationEvent, Notifier } from "./notifier.js";
+import { notificationPath, type NotificationEvent, type Notifier } from "./notifier.js";
 
 export class TelegramNotifier implements Notifier {
   private static readonly CHAT_QUIET_MS = 2 * 60_000;
@@ -25,7 +25,7 @@ export class TelegramNotifier implements Notifier {
       .from(users)
       .where(and(inArray(users.id, targets), isNotNull(users.telegramId)));
     await Promise.allSettled(
-      recipients.map(({ chatId, locale }) => this.api.sendMessage(chatId!, this.texts.event(event, locale), this.button(event.groupId, locale))),
+      recipients.map(({ chatId, locale }) => this.api.sendMessage(chatId!, this.texts.event(event, locale), this.button(event, locale))),
     );
   }
 
@@ -39,9 +39,9 @@ export class TelegramNotifier implements Notifier {
     return true;
   }
 
-  private button(groupId: string, locale: "ru" | "kk" | "en") {
+  private button(event: NotificationEvent, locale: "ru" | "kk" | "en") {
     const origin = this.webOrigin.split(",")[0]!;
     if (!origin.startsWith("https://")) return undefined;
-    return { text: this.texts.reply("open", locale), web_app: { url: `${origin}/g/${groupId}` } };
+    return { text: this.texts.reply("open", locale), web_app: { url: `${origin}${notificationPath(event)}` } };
   }
 }

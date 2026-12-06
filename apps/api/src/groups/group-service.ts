@@ -1,8 +1,11 @@
 import { randomInt } from "node:crypto";
 import { and, asc, count, eq, inArray, or, sql } from "drizzle-orm";
 import type { Database } from "../db/client.js";
-import { exclusions, groups, memberships, users, wishlistItems } from "../db/schema.js";
+import { exclusions, groups, memberships, users } from "../db/schema.js";
 import { AppError } from "../http/app-error.js";
+import type { Notifier } from "../notifications/notifier.js";
+import type { Nudges } from "../notifications/nudges.js";
+import { wishlistReady } from "../wishlist/wishlist-ready.js";
 import { GroupAccess, type Group } from "./group-access.js";
 
 export interface GroupInput {
@@ -30,6 +33,8 @@ export class GroupService {
   constructor(
     private readonly db: Database,
     private readonly access: GroupAccess,
+    private readonly notifier: Notifier,
+    private readonly nudges: Nudges,
   ) {}
 
   async create(ownerId: string, input: GroupInput) {
@@ -61,6 +66,17 @@ export class GroupService {
     return this.view(updated!, userId);
   }
 
+  async remindWishlists(groupId: string, userId: string) {
+    const group = await this.access.owner(groupId, userId);
+    GroupAccess.expectStatus(group, "open");
+    const missing = (await this.nudges.missingWishlists(groupId)).filter((m) => m.id !== userId);
+    await this.notifier.notify(
+      missing.map((m) => m.id),
+      { kind: "wishlist_needed", groupId: group.id, groupName: group.name, budget: group.budget, drawAt: group.drawAt },
+    );
+    return { notified: missing.length };
+  }
+
   async listMine(userId: string) {
     const rows = await this.db
       .select({ group: groups, members: sql<number>`(select count(*) from memberships m where m.group_id = ${groups.id})`.mapWith(Number) })
@@ -85,7 +101,11 @@ export class GroupService {
       .where(and(eq(memberships.groupId, group.id), eq(memberships.userId, userId)));
     if (member) return this.view(group, userId);
     GroupAccess.expectStatus(group, "open");
-    await this.db.insert(memberships).values({ groupId: group.id, userId }).onConflictDoNothing();
+    const [joined] = await this.db.insert(memberships).values({ groupId: group.id, userId }).onConflictDoNothing().returning({ userId: memberships.userId });
+    if (joined) {
+      const [user] = await this.db.select({ name: users.name }).from(users).where(eq(users.id, userId));
+      await this.notifier.notify([group.ownerId], { kind: "member_joined", groupId: group.id, groupName: group.name, memberName: user?.name ?? "" });
+    }
     return this.view(group, userId);
   }
 
@@ -148,7 +168,7 @@ export class GroupService {
         id: users.id,
         name: users.name,
         avatar: users.avatar,
-        wishlistReady: sql<boolean>`exists (select 1 from ${wishlistItems} w where w.group_id = ${groupId} and w.user_id = ${users.id})`,
+        wishlistReady: wishlistReady(groupId, users.id),
       })
       .from(memberships)
       .innerJoin(users, eq(users.id, memberships.userId))

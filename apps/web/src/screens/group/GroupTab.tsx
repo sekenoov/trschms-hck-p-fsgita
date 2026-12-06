@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, useRemind, useRemoveExclusion, useRemoveMember, useSetReveal } from "../../api/group-hooks";
+import { useAddExclusion, useExclusions, useOpenPairs, usePairs, useProgress, useRemind, useRemoveExclusion, useRemindWishlist, useRemoveMember, useSetReveal } from "../../api/group-hooks";
 import type { Member, Pair, RevealMode } from "../../api/types";
 import { useI18n } from "../../i18n/I18nProvider";
 import { errorText } from "../../lib/errors";
@@ -47,7 +47,7 @@ function MemberRow({ member }: { member: Member }) {
   );
 }
 
-function Members() {
+function Members({ onToast }: { onToast: ReturnType<typeof useToast>["show"] }) {
   const { i18n } = useI18n();
   const view = useGroupView();
   return (
@@ -61,7 +61,24 @@ function Members() {
           <MemberRow key={m.id} member={m} />
         ))}
       </div>
+      {view.open && view.isOwner && view.readyCount < view.members.length && <RemindWishlist onToast={onToast} />}
     </section>
+  );
+}
+
+function RemindWishlist({ onToast }: { onToast: ReturnType<typeof useToast>["show"] }) {
+  const { i18n } = useI18n();
+  const view = useGroupView();
+  const remind = useRemindWishlist(view.id);
+  const run = () =>
+    remind.mutate(undefined, {
+      onSuccess: ({ notified }) =>
+        onToast({ title: notified > 0 ? i18n.t("group.remindedWishlist", { count: notified }) : i18n.t("group.remindedWishlistNone") }),
+    });
+  return (
+    <Button variant="soft" icon="bell" className="grp__nudge" onClick={run} busy={remind.isPending}>
+      {i18n.t("group.remindWishlist")}
+    </Button>
   );
 }
 
@@ -176,7 +193,7 @@ function OpenGroup() {
   return (
     <>
       {view.isOwner && <Invite onToast={show} />}
-      <Members />
+      <Members onToast={show} />
       {view.isOwner && <Exclusions />}
       <Facts />
       {!view.isOwner && <Leave />}
@@ -335,7 +352,7 @@ function DrawnGroup() {
     <>
       {view.isOwner && <OwnerProgress />}
       {view.revealed && <Pairs />}
-      <Members />
+      <Members onToast={show} />
       {view.isOwner && !view.revealed && (
         <section className="pad grp__section">
           <div className="ios-list">

@@ -26,6 +26,10 @@ export function useProductPreview() {
   return useMutation({ mutationFn: async (url: string) => (await api.post<{ product: ProductPreview }>("/wishlist/preview", { url })).product });
 }
 
+export function useRemindWishlist(id: string) {
+  return useMutation({ mutationFn: () => api.post<{ notified: number }>(`/groups/${id}/remind-wishlist`) });
+}
+
 export function useSetReveal(id: string) {
   const client = useQueryClient();
   return useMutation({

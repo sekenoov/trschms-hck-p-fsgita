@@ -37,6 +37,18 @@ export function groupRoutes(app: FastifyInstance, c: Container): void {
     return { group: await c.groups.update(id, userId, groupInput.partial().parse(request.body)) };
   });
 
+  app.post("/groups/:id/remind-wishlist", async (request) => {
+    const userId = await c.auth.userId(request);
+    return c.groups.remindWishlists(params.parse(request.params).id, userId);
+  });
+
+  app.get("/notifications", async (request) => c.inbox.list(await c.auth.userId(request)));
+
+  app.post("/notifications/read", async (request, reply) => {
+    await c.inbox.markRead(await c.auth.userId(request));
+    return reply.code(204).send();
+  });
+
   app.put("/groups/:id/reveal", async (request) => {
     const userId = await c.auth.userId(request);
     const { reveal } = revealInput.parse(request.body);

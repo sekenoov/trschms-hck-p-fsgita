@@ -123,6 +123,17 @@ describe("telegram notifier", () => {
   });
 });
 
+describe("notification texts", () => {
+  it("fills names, budget and date and escapes html", () => {
+    const drawAt = new Date("2026-12-20T13:00:00Z");
+    const missing = texts.event({ kind: "wishlists_missing", groupId: "g", groupName: "Офис <1>", names: ["Ерлан", "Асель"], drawAt }, "ru");
+    expect(missing).toBe("<b>Офис &lt;1&gt;</b>: вишлист не готов у Ерлан, Асель. Жеребьёвка 20 декабря в 18:00");
+    const needed = texts.event({ kind: "wishlist_needed", groupId: "g", groupName: "Офис", budget: 15000, drawAt }, "en");
+    expect(needed).toContain("up to 15 000 ₸");
+    expect(texts.event({ kind: "member_joined", groupId: "g", groupName: "Офис", memberName: "Тимур" }, "kk")).toBe("<b>Офис</b>: жаңа қатысушы, Тимур");
+  });
+});
+
 describe("exchange reminders", () => {
   it("reminds every member once, a day before the exchange", async () => {
     const owner = await new ApiClient(t.app).register("Owner");

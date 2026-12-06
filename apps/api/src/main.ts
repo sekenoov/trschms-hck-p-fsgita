@@ -44,6 +44,7 @@ if (telegram && linkTokens) {
 setInterval(() => {
   container.draws.runDue().catch((error) => app.log.error(error));
   container.reminders.runDue().catch((error) => app.log.error(error));
+  container.nudges.runDue().catch((error) => app.log.error(error));
 }, 60_000);
 
 await app.listen({ port: config.PORT, host: "0.0.0.0" });

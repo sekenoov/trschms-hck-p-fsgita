@@ -49,6 +49,7 @@ function itemFacts(item: WishlistItem): string {
 
 export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void }) {
   const { i18n } = useI18n();
+  const view = useGroupView();
   const store = storeOf(item.url);
   const body = (
     <>
@@ -63,6 +64,7 @@ export function GiftCard({ item, onEdit }: { item: WishlistItem; onEdit?(): void
       </span>
       <span className="gift__main">
         <span className="gift__title">{item.title}</span>
+        {item.price !== null && item.price > view.details.budget && <span className="gift__over">{i18n.t("wishlist.overBudget")}</span>}
         {(item.price || itemFacts(item)) && (
           <span className="gift__meta">
             {item.price ? <b>{i18n.money(item.price)}</b> : null}

@@ -3,6 +3,7 @@ import {
   bigint,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -50,6 +51,9 @@ export const groups = pgTable("groups", {
   status: groupStatus("status").notNull().default("open"),
   reveal: revealMode("reveal").notNull().default("exchange"),
   exchangeRemindedAt: timestamp("exchange_reminded_at", { withTimezone: true }),
+  wishlistRemindedAt: timestamp("wishlist_reminded_at", { withTimezone: true }),
+  buyRemindedAt: timestamp("buy_reminded_at", { withTimezone: true }),
+  receiveRemindedAt: timestamp("receive_reminded_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -123,4 +127,18 @@ export const messages = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("messages_thread").on(t.assignmentId, t.createdAt)],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    params: jsonb("params").$type<Record<string, unknown>>().notNull().default({}),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_user").on(t.userId, t.createdAt)],
 );

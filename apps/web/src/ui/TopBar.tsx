@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useMe, useTelegramLink } from "../api/hooks";
+import { useMe, useNotifications, useTelegramLink } from "../api/hooks";
 import { useI18n } from "../i18n/I18nProvider";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
@@ -18,6 +18,27 @@ export function ProfileButton() {
       {me ? <Avatar person={me} size={40} /> : <Icon name="user" />}
       {nudge && <span className="ibtn__dot" />}
     </Link>
+  );
+}
+
+export function NotificationsButton() {
+  const { i18n } = useI18n();
+  const { data } = useNotifications();
+  const unread = data?.unread ?? 0;
+  return (
+    <Link to="/notifications" className="ibtn ibtn--bell" aria-label={unread ? `${i18n.t("notif.title")}: ${unread}` : i18n.t("notif.title")}>
+      <Icon name="bell" />
+      {unread > 0 && <span className="ibtn__count tabular">{unread > 9 ? "9+" : unread}</span>}
+    </Link>
+  );
+}
+
+function BarEnd() {
+  return (
+    <span className="topnav__actions">
+      <NotificationsButton />
+      <ProfileButton />
+    </span>
   );
 }
 
@@ -45,7 +66,7 @@ interface TopBarProps {
   end?: ReactNode;
 }
 
-export function TopBar({ back, title, end = <ProfileButton /> }: TopBarProps) {
+export function TopBar({ back, title, end = <BarEnd /> }: TopBarProps) {
   return (
     <header className="pad topnav">
       <div className="topnav__side">{back && <BackButton back={back} />}</div>

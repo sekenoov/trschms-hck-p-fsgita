@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./client";
-import type { GroupDetails, GroupSummary, InvitePreview, RevealMode, User } from "./types";
+import type { AppNotification, GroupDetails, GroupSummary, InvitePreview, RevealMode, User } from "./types";
 
 export const keys = {
   me: ["me"] as const,
   groups: ["groups"] as const,
   group: (id: string) => ["group", id] as const,
   invite: (code: string) => ["invite", code] as const,
+  notifications: ["notifications"] as const,
   telegramLink: ["telegramLink"] as const,
 };
 
@@ -144,5 +145,22 @@ export function useUnlinkTelegram() {
       client.setQueryData(keys.me, user);
       client.invalidateQueries({ queryKey: keys.telegramLink });
     },
+  });
+}
+
+export function useNotifications(enabled = true) {
+  return useQuery({
+    queryKey: keys.notifications,
+    queryFn: () => api.get<{ items: AppNotification[]; unread: number }>("/notifications"),
+    enabled,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useMarkNotificationsRead() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post("/notifications/read"),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.notifications }),
   });
 }

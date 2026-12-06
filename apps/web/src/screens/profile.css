@@ -79,3 +79,7 @@
 .drift .profile__section:first-child {
   margin-top: 16px;
 }
+
+.profile__switch {
+  margin-top: 12px;
+}

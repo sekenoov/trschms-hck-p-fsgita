@@ -23,6 +23,11 @@ const dictionaries: Record<Locale, Dictionary> = {
       new_message: "<b>{group}</b>: новое сообщение в чате Тайного Санты",
       reminder: "<b>{group}</b>: организатор напоминает про подарок. Он ещё не отмечен купленным",
       exchange_soon: "<b>{group}</b>: вручение подарков {date}. Проверь, что подарок готов",
+      member_joined: "<b>{group}</b>: новый участник, {name}",
+      wishlist_needed: "<b>{group}</b>: добавь в вишлист хотя бы один подарок до {budget}. Жеребьёвка {date}",
+      wishlists_missing: "<b>{group}</b>: вишлист не готов у {names}. Жеребьёвка {date}",
+      buy_soon: "<b>{group}</b>: вручение {date}, а подарок ещё не отмечен купленным",
+      receive_check: "<b>{group}</b>: получил подарок? Отметь это в чате с Сантой и скажи спасибо",
     },
     open: "Открыть",
     linked: "Готово. Сюда придут уведомления о жеребьёвке, новых сообщениях и дне вручения",
@@ -39,6 +44,11 @@ const dictionaries: Record<Locale, Dictionary> = {
       new_message: "<b>{group}</b>: Құпия Санта чатында жаңа хабарлама",
       reminder: "<b>{group}</b>: ұйымдастырушы сыйлықты еске салады. Ол әлі сатып алынған деп белгіленбеген",
       exchange_soon: "<b>{group}</b>: сыйлық беру уақыты: {date}. Сыйлығың дайын ба, тексер",
+      member_joined: "<b>{group}</b>: жаңа қатысушы, {name}",
+      wishlist_needed: "<b>{group}</b>: вишлистке {budget} дейінгі кемінде бір сыйлық қос. Жеребе: {date}",
+      wishlists_missing: "<b>{group}</b>: {names} вишлисті дайын емес. Жеребе: {date}",
+      buy_soon: "<b>{group}</b>: сыйлық беру {date}, ал сыйлық әлі сатып алынған деп белгіленбеген",
+      receive_check: "<b>{group}</b>: сыйлықты алдың ба? Сантамен чатта белгіле де, рахмет айт",
     },
     open: "Ашу",
     linked: "Дайын. Жеребе, жаңа хабарламалар және сыйлық беру күні туралы хабарландырулар осында келеді",
@@ -55,6 +65,11 @@ const dictionaries: Record<Locale, Dictionary> = {
       new_message: "<b>{group}</b>: new message in your Secret Santa chat",
       reminder: "<b>{group}</b>: a nudge from the organizer. Your gift isn't marked as bought yet",
       exchange_soon: "<b>{group}</b>: gift exchange on {date}. Make sure your gift is ready",
+      member_joined: "<b>{group}</b>: {name} joined the group",
+      wishlist_needed: "<b>{group}</b>: add at least one gift up to {budget} to your wishlist. Draw on {date}",
+      wishlists_missing: "<b>{group}</b>: wishlist isn't ready for {names}. Draw on {date}",
+      buy_soon: "<b>{group}</b>: exchange on {date}, and your gift isn't marked as bought yet",
+      receive_check: "<b>{group}</b>: got your gift? Mark it in the Santa chat and say thanks",
     },
     open: "Open",
     linked: "Done. You'll get notifications here about the draw, new messages and exchange day",
@@ -75,8 +90,19 @@ export class NotificationTexts {
   }
 
   event(event: NotificationEvent, locale: Locale): string {
-    const date = event.kind === "exchange_soon" ? this.date(event.exchangeAt, locale) : "";
-    return dictionaries[locale].events[event.kind].replace("{group}", NotificationTexts.escape(event.groupName)).replace("{date}", date);
+    const at = "exchangeAt" in event ? event.exchangeAt : "drawAt" in event ? event.drawAt : null;
+    const values: Record<string, string> = {
+      group: event.groupName,
+      date: at ? this.date(at, locale) : "",
+      name: "memberName" in event ? event.memberName : "",
+      names: "names" in event ? event.names.join(", ") : "",
+      budget: "budget" in event ? this.money(event.budget, locale) : "",
+    };
+    return dictionaries[locale].events[event.kind].replace(/\{(\w+)\}/g, (_, key: string) => NotificationTexts.escape(values[key] ?? ""));
+  }
+
+  private money(amount: number, locale: Locale): string {
+    return `${new Intl.NumberFormat(tags[locale]).format(amount).replace(/\u00a0|,/g, " ")} ₸`;
   }
 
   reply(key: Exclude<keyof Dictionary, "events">, locale: Locale): string {

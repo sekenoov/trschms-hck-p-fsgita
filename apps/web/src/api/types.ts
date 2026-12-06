@@ -12,6 +12,16 @@ export interface User {
   hasTelegram: boolean;
 }
 
+export interface AppNotification {
+  id: string;
+  kind: string;
+  groupId: string | null;
+  groupName: string | null;
+  params: Record<string, unknown>;
+  read: boolean;
+  createdAt: string;
+}
+
 export type RevealMode = "exchange" | "manual" | "never";
 
 export interface ProductPreview {

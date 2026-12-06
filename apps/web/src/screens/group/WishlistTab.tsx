@@ -96,6 +96,10 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
       imageUrl: product.imageUrl ?? current.imageUrl,
     })),
   );
+  const budget = view.details.budget;
+  const priceValue = Number(form.price.replace(/\D/g, ""));
+  const over = priceValue > budget;
+  const priceHint = !priceValue ? undefined : i18n.t(over ? "wishlist.priceOver" : "wishlist.priceFits", { budget: i18n.money(budget) });
   const urlHint =
     lookup.state === "loading"
       ? i18n.t("wishlist.fetching")
@@ -136,6 +140,8 @@ function GiftForm({ draft, onDone }: FormProps & { draft: Draft }) {
         value={form.price}
         onChange={(e) => setForm({ ...form, price: grouped(e.target.value.replace(/\D/g, "").slice(0, 9)) })}
         trailing={<span className="field__suffix">₸</span>}
+        hint={priceHint}
+        className={over ? "field--warn" : ""}
       />
       <Field label={i18n.t("wishlist.note")} placeholder={i18n.t("wishlist.notePlaceholder")} value={form.note} onChange={set("note")} maxLength={500} />
       {error && <Notice>{errorText(i18n, error)}</Notice>}
@@ -279,6 +285,9 @@ export function WishlistTab() {
                 <span>{i18n.t("wishlist.gifts")}</span>
                 {items.length > 0 && <span className="grp__count tabular">{items.length}</span>}
               </h2>
+              {items.length > 0 && !view.myWishlistReady && (
+                <p className="wish__budget">{i18n.t("wishlist.budgetNeeded", { budget: i18n.money(view.details.budget) })}</p>
+              )}
               {items.length === 0 ? (
                 <p className="muted wish__empty">{i18n.t("wishlist.empty")}</p>
               ) : (

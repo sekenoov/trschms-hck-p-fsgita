@@ -8,6 +8,7 @@ import { CreateGroupScreen } from "./screens/CreateGroupScreen";
 import { GroupScreen } from "./screens/group/GroupScreen";
 import { GroupsScreen } from "./screens/GroupsScreen";
 import { JoinScreen } from "./screens/JoinScreen";
+import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 
 const PENDING_INVITE = "pendingInvite";
@@ -55,6 +56,7 @@ export function App() {
       <Route path="/join/:code" element={<JoinScreen />} />
       <Route path="/g/:id/*" element={<GroupScreen />} />
       <Route path="/profile" element={<ProfileScreen />} />
+      <Route path="/notifications" element={<NotificationsScreen />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

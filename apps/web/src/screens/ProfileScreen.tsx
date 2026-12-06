@@ -4,7 +4,8 @@ import { useI18n } from "../i18n/I18nProvider";
 import { Avatar, PEOPLE_KEYS, personAvatar, personImage, SANTA_IMAGES, SantaAvatar } from "../ui/Avatar";
 import { errorText } from "../lib/errors";
 import { useNavigate } from "react-router-dom";
-import { Button, Field, Notice } from "../ui/controls";
+import { Button, Field, Notice, Switch } from "../ui/controls";
+import { setSnowEnabled, useSnowEnabled } from "../lib/snow-setting";
 import { LanguageSwitch } from "../ui/LanguageSwitch";
 import { Screen } from "../ui/Screen";
 import { TelegramSection } from "./TelegramSection";
@@ -13,6 +14,7 @@ import { Drift } from "../ui/Drift";
 import { TopBar } from "../ui/TopBar";
 
 export function ProfileScreen() {
+  const snowOn = useSnowEnabled();
   const { i18n } = useI18n();
   const { data: me } = useMe();
   const update = useUpdateMe();
@@ -89,6 +91,12 @@ export function ProfileScreen() {
 
         <TelegramSection />
 
+        <section className="pad profile__section">
+          <h2 className="title-m">{i18n.t("profile.screen")}</h2>
+          <div className="profile__switch">
+            <Switch label={i18n.t("profile.snow")} hint={i18n.t("profile.snowHint")} checked={snowOn} onChange={setSnowEnabled} />
+          </div>
+        </section>
 
         <section className="pad stack-v profile__section">
           <Button variant="soft" onClick={() => signOut.mutate()} busy={signOut.isPending}>

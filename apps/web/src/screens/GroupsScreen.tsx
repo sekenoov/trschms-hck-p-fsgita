@@ -55,7 +55,7 @@ export function GroupsScreen() {
   const empty = groups?.length === 0;
 
   return (
-    <Screen theme="cranberry" snow={0.5}>
+    <Screen theme="cranberry" snow={1.1} flakes={1.3}>
       <TopBar />
       <div className="pad groups__head">
         <div>
