@@ -109,14 +109,8 @@
 
 .btn--danger {
   background: none;
-  color: var(--danger);
+  color: var(--danger-text);
   height: 48px;
-}
-
-.theme-spruce .btn--danger,
-.theme-night .btn--danger,
-.theme-cranberry .btn--danger {
-  color: #ff9aa3;
 }
 
 .ibtn {
@@ -198,12 +192,7 @@
 }
 
 .field--error .field__note {
-  color: var(--danger);
-}
-
-.theme-spruce .field--error .field__note,
-.theme-night .field--error .field__note {
-  color: #ff9aa3;
+  color: var(--danger-text);
 }
 
 .row-switch {
@@ -655,8 +644,7 @@
   background: rgba(118, 118, 128, 0.24);
 }
 
-.theme-cloud .segmented,
-.theme-frost .segmented {
+.on-card .segmented {
   background: rgba(118, 118, 128, 0.12);
 }
 
@@ -676,8 +664,7 @@
   font-weight: 600;
 }
 
-.theme-cloud .segmented__item[aria-checked="true"],
-.theme-frost .segmented__item[aria-checked="true"] {
+.on-card .segmented__item[aria-checked="true"] {
   background: #fff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
 }
@@ -746,7 +733,7 @@
   height: 48px;
   border-radius: var(--r-md);
   border: 1px solid var(--field-line);
-  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5952' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 18px no-repeat;
+  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a948a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 18px no-repeat;
   padding: 0 32px 0 12px;
   font-size: 16px;
   appearance: none;
@@ -970,8 +957,7 @@
 }
 
 .bsheet__body {
-  background: var(--cloud);
-  color: var(--ink);
+  background: var(--card, var(--cloud));
   border-radius: 20px 20px 0 0;
   padding: 10px 20px calc(var(--safe-bottom) + 24px);
   display: flex;
@@ -1042,7 +1028,7 @@
   gap: 4px;
   padding: 14px 16px;
   border-radius: var(--r-ctl);
-  border: 1.5px dashed rgba(22, 23, 15, 0.25);
+  border: 1.5px dashed var(--track-line);
   text-align: left;
   transition: transform 0.12s var(--ease-out), border-color 0.15s var(--ease-out);
 }
@@ -1053,7 +1039,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .invite__code:hover {
-    border-color: var(--ink);
+    border-color: var(--text);
   }
 }
 
@@ -1132,8 +1118,29 @@
   line-height: 19px;
 }
 
+.on-card,
+.ios-list,
+.gcard,
+.bsheet__body {
+  --text: var(--card-text);
+  --text-2: var(--card-text-2);
+  --text-3: rgba(31, 23, 18, 0.4);
+  --soft: rgba(31, 23, 18, 0.07);
+  --rule: rgba(31, 23, 18, 0.12);
+  --separator: rgba(31, 23, 18, 0.12);
+  --surface: #fff;
+  --field: #fff;
+  --field-line: rgba(31, 23, 18, 0.14);
+  --track-line: rgba(31, 23, 18, 0.24);
+  --link: var(--spruce-2);
+  --switch-on: #2f8a55;
+  --danger-text: var(--danger);
+  color: var(--text);
+  color-scheme: light;
+}
+
 .ios-list {
-  background: var(--surface);
+  background: var(--card);
   border-radius: 12px;
   padding-left: 16px;
 }

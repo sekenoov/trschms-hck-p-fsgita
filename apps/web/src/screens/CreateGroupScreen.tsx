@@ -11,7 +11,7 @@ export function CreateGroupScreen() {
   const create = useCreateGroup();
 
   return (
-    <Screen theme="cloud">
+    <Screen theme="cocoa">
       <TopBar back={{ to: "/", label: i18n.t("nav.groups") }} title={i18n.t("create.title")} end={null} />
       <GroupForm
         initial={defaultGroupInput()}

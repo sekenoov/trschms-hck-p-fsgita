@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Snowfall } from "./effects/snowfall";
 
-export type Theme = "spruce" | "cranberry" | "cloud" | "frost" | "night";
+export type Theme = "spruce" | "cranberry" | "cocoa" | "midnight" | "night";
 
 const SnowContext = createContext<Snowfall | null>(null);
 

@@ -26,7 +26,7 @@ export function ProfileScreen() {
   if (!me) return null;
 
   return (
-    <Screen theme="cloud">
+    <Screen theme="cocoa">
       <TopBar back={{ label: i18n.t("common.back"), onClick: () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate("/")) }} title={i18n.t("profile.title")} end={null} />
 
       <section className="pad stack-v profile__section">

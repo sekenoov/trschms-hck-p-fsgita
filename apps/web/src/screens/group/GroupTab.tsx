@@ -328,7 +328,7 @@ function DrawnGroup() {
 export function GroupTab() {
   const view = useGroupView();
   return (
-    <TabScreen theme="frost" className="grp">
+    <TabScreen theme="midnight" className="grp">
       <div className="grp__glow" aria-hidden="true" />
       <img className="grp__house" src="/img/house.png" alt="" />
       <GroupHeader />

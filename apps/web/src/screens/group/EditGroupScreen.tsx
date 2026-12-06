@@ -14,7 +14,7 @@ export function EditGroupScreen() {
   if (!view.isOwner || !view.open) return <Navigate to={view.path("group")} replace />;
 
   return (
-    <Screen theme="frost">
+    <Screen theme="midnight">
       <TopBar back={{ to: view.path("group"), label: i18n.t("tabs.group") }} title={i18n.t("edit.title")} end={null} />
       <GroupForm
         initial={view.details}

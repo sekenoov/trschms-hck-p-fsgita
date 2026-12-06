@@ -22,7 +22,7 @@ export function BottomSheet({ open, title, onClose, children }: BottomSheetProps
 
   return (
     <dialog ref={dialog} className="bsheet" aria-label={title} onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="bsheet__body theme-cloud">
+      <div className="bsheet__body">
         <span className="bsheet__handle" aria-hidden="true" />
         <div className="bsheet__head">
           <h2 className="bsheet__title">{title}</h2>

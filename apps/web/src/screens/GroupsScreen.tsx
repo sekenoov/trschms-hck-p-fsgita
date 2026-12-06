@@ -54,7 +54,7 @@ export function GroupsScreen() {
   const empty = groups?.length === 0;
 
   return (
-    <Screen theme="cloud">
+    <Screen theme="cranberry">
       <TopBar />
       <div className="pad groups__head">
         <h1 className="title-xl">{i18n.t("groups.title")}</h1>

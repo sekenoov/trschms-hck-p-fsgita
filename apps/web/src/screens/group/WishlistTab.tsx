@@ -183,32 +183,34 @@ export function WishlistTab() {
   const [draft, setDraft] = useState<Draft | null>(null);
 
   return (
-    <TabScreen theme="cloud" className="wish">
+    <TabScreen theme="cocoa" className="wish">
       <GroupHeader />
       <img className="wish__gift" src="/img/gift.png" alt="" />
       <h1 className="pad title-xl wish__title">{i18n.t("wishlist.title")}</h1>
       <p className="pad muted wish__sub">{i18n.t("wishlist.sub")}</p>
-      <AddBar onDraft={setDraft} />
-      {draft && !draft.id && (
-        <div className="pad">
-          <ItemEditor key="new" draft={draft} onClose={() => setDraft(null)} />
-        </div>
-      )}
-      {data?.items.length === 0 && !draft && <p className="pad muted wish__empty">{i18n.t("wishlist.empty")}</p>}
-      <div className={`pad wish__list ${data?.items.length ? "" : "wish__list--empty"}`}>
-        <div className="ios-list">
-          {data?.items.map((item) =>
-            draft?.id === item.id ? (
-              <ItemEditor key={item.id} draft={draft} onClose={() => setDraft(null)} />
-            ) : (
-              <ItemLine key={item.id} item={item} onEdit={() => setDraft(toDraft(item))} />
-            ),
-          )}
-        </div>
+      <div className="wish__panel on-card">
+        <AddBar onDraft={setDraft} />
+        {draft && !draft.id && (
+          <div className="pad">
+            <ItemEditor key="new" draft={draft} onClose={() => setDraft(null)} />
+          </div>
+        )}
+        {data?.items.length === 0 && !draft && <p className="pad muted wish__empty">{i18n.t("wishlist.empty")}</p>}
+        <div className={`pad wish__list ${data?.items.length ? "" : "wish__list--empty"}`}>
+          <div className="ios-list">
+            {data?.items.map((item) =>
+              draft?.id === item.id ? (
+                <ItemEditor key={item.id} draft={draft} onClose={() => setDraft(null)} />
+              ) : (
+                <ItemLine key={item.id} item={item} onEdit={() => setDraft(toDraft(item))} />
+              ),
+            )}
+          </div>
       </div>
       <h2 className="pad wish__h">{i18n.t("wishlist.dontGive")}</h2>
       {data && <DontGive value={data.dontGive} />}
       {data && <Sizes value={data.sizes} />}
+      </div>
     </TabScreen>
   );
 }
