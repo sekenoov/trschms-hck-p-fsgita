@@ -149,7 +149,7 @@ function HintForm({ field, value, onDone }: FormProps & { field: Hint; value: st
 
   return (
     <form className="stack-v" onSubmit={submit}>
-      <Field label={i18n.t(HINT_TEXT[field].label)} placeholder={i18n.t(HINT_TEXT[field].placeholder)} value={text} onChange={(e) => setText(e.target.value)} maxLength={field === "sizes" ? 200 : 500} />
+      <Field className="field--bare" label={i18n.t(HINT_TEXT[field].label)} placeholder={i18n.t(HINT_TEXT[field].placeholder)} value={text} onChange={(e) => setText(e.target.value)} maxLength={field === "sizes" ? 200 : 500} />
       {save.error && <Notice>{errorText(i18n, save.error)}</Notice>}
       <Button type="submit" busy={save.isPending}>
         {i18n.t("common.save")}
